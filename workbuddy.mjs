@@ -57,6 +57,12 @@ function childEnv(){
  env.CODEBUDDY_FORCE_LITE_WB_BUNDLE='1'
  // Select the WorkBuddy desktop product profile so the CLI reads its existing login state.
  env.CODEBUDDY_HOST='workbuddy-desktop'
+ // WorkBuddy desktop login state is encrypted and only handed to its own processes;
+ // allow an explicitly configured API key to authenticate the standalone CLI.
+ const apiKey=process.env.CODEBUDDY_API_KEY?.trim()
+ if(apiKey)env.CODEBUDDY_API_KEY=apiKey
+ const authToken=process.env.CODEBUDDY_AUTH_TOKEN?.trim()
+ if(authToken)env.CODEBUDDY_AUTH_TOKEN=authToken
  return env
 }
 function summary(stderr){
@@ -64,7 +70,7 @@ function summary(stderr){
  const line=ansi.split(/\r?\n/).map(s=>s.trim()).find(Boolean)||''
  const text=line.replace(/\(proxy:[^)]*\)/g,'').slice(0,320)
  if(/Authentication required/i.test(text)){
-  return 'WorkBuddy 未登录或无法读取登录状态。请确认 WorkBuddy 桌面端已登录，并从普通终端运行 node launch.mjs 后重试。详情：'+text
+  return 'WorkBuddy 未登录或外部 CLI 无法读取桌面登录态（WorkBuddy 只把加密凭据交给自己启动的进程）。请在启动办公室的环境中设置 CODEBUDDY_API_KEY 后重试。详情：'+text
  }
  return text
 }
