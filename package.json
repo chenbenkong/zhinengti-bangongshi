@@ -1,0 +1,37 @@
+{
+  "name": "slave-your-agents",
+  "version": "1.3.0",
+  "description": "在本机 3D 办公室或轻量管理面板中管理 Codex、Claude Code、DeepSeek Harness（DSH）、WorkBuddy、Antigravity 与 DeepSeek 会话；分派任务、审查代码，并试玩智能体制作的网页与 Windows 游戏。",
+  "scripts": {
+    "start": "node server.mjs",
+    "setup": "node launch.mjs",
+    "test:install": "node install-check.mjs",
+    "test:wall": "node wall-check.mjs",
+    "test:live": "node live-check.mjs",
+    "test:browser": "node browser-check.mjs",
+    "test:projects": "node projects-check.mjs",
+    "test:control": "node control-check.mjs",
+    "test:immersion": "node immersion-check.mjs",
+    "test:people": "node personnel-check.mjs",
+    "test:background": "node background-check.mjs",
+    "test:company": "node company-browser.mjs",
+    "test": "node company-check.mjs && node performance-check.mjs && node conversation-check.mjs && node activity-check.mjs && node session-check.mjs && node bridge-check.mjs && node desktop-check.mjs && node smoke.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.1",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "diff": "8.0.3",
+    "node-forge": "1.6.0",
+    "playwright-core": "^1.56.1",
+    "qrcode-generator": "2.0.4",
+    "three": "^0.180.0",
+    "ws": "8.23.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

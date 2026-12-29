@@ -1,0 +1,265 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>智能体办公室</title>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/office.css">
+<div id="ammo" hidden><b></b><small></small></div>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <symbol id="brand" viewBox="0 0 34 32"><path fill="currentColor" d="M1 29V14l7-3v18zm10 0V8l8-4v25zm11 0V13l7 3v13z"/><path fill="#f18a51" d="M22 3h7v7h-7z"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="m2 5 7-2 6 2 7-2v16l-7 2-6-2-7 2zM9 3v16M15 5v16"/></symbol>
+ <symbol id="i-seat" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="13" rx="1.5"/><path d="M8 21h8m-4-5v5M7 12h3V8H7zm7 0h3"/></symbol>
+ <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2c0-6 14-6 14 0v2M16 4.3a4 4 0 0 1 0 7.4M18 15c3 .7 4 2 4 4v2"/></symbol>
+ <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-16v16"/></symbol>
+ <symbol id="i-files" viewBox="0 0 24 24"><path d="M2 7V4h8l2 3h10v13H2zm0 3h20"/></symbol>
+ <symbol id="i-desk" viewBox="0 0 24 24"><path d="M2 9h20v4H2zm2 4v8m16-8v8m-8-8v4h8M6 9V4h7v5"/></symbol>
+ <symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="3.4" d="M5 12h.1m6.9 0h.1m6.9 0h.1"/></symbol>
+ <symbol id="i-keys" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.1M9.6 9h.1M14.3 9h.1M19 9h.1M5 12h.1M9.6 12h.1M14.3 12h.1M19 12h.1M8 15.3h8"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+ <symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 5h8l2 3h10v12H2z"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+ <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5M8 3l8 18M3 16l18-8M16 3 8 21M3 8l18 8"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24"><path d="m5 6 6 6-6 6m8 0h6" stroke-width="2.3"/></symbol>
+ <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10q5-5 10 0t10 0M2 15q5-5 10 0t10 0"/></symbol>
+ <symbol id="i-orbit" viewBox="0 0 24 24"><path d="M2 19 12 4l10 15M6 19l6-9 6 9"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="city" viewBox="0 0 480 100" fill="none" stroke="currentColor" stroke-width=".85" aria-hidden="true">
+<defs>
+ <pattern id="grille" width="5" height="6" patternUnits="userSpaceOnUse"><path d="M1 0v3m2-3v3" stroke-width=".7"/></pattern>
+ <pattern id="ribs" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M1 0v3" stroke-width=".65"/></pattern>
+</defs>
+<path opacity=".3" d="M0 96h480M12 90h433M222 2v98M407 21v77M82 71h326M31 82h431"/>
+<path stroke="none" fill="url(#ribs)" opacity=".6" d="M55 93V72h20V59h16v34m54 0V46h13v47m51 0V35h7V21h11v14h7v58m85 0V57h17v36m65 0V41h12v52"/>
+<path stroke="none" fill="url(#grille)" d="M110 92V48h16v44m41 0V60h21v32m66 0V46h21v46m77 0V35h21v57m52 0V60h17v32"/>
+<path d="M8 93h25V79h14v9h8V72h20V59h16v24h11V59h7V48h4v-5h10v5h4v27h8V61h9V46h4v-9h6v9h5v36h8V59h21v11h10v17h8V56h3V35h4v-6h3v-8h4v-7h3v7h4v8h3v6h4v21h3v24h8V66h9V46h20v38h6V56h8V41h12v22h11v17h8V56h5V44h8v12h5v24h9V60h6V34h21v39h8V58h11v29h8V40h3v-8h3V22h2v10h3v8h3v38h10V59h18v23h11V71h11v22h10M222 14V3M149 36v-7m143 12V28m75 6v-6M214 85V46m5 39V34m5 51V34m5 51V46"/>
+<path d="M36 91h41V79h8v12h38V81h30v10h33V76h17v15h28V79h9v12h27V71h21v20h38V79h43V68h12v23h52M12 94h459"/>
+</symbol>
+</defs></svg>
+<header>
+<div id="identity"><svg class="brand" aria-hidden="true"><use href="#brand"/></svg><b>智能体办公室</b></div>
+<button id="coRunning" hidden></button><button id="state" title="打开工作台 · Tab"><span id="tally">连接中</span><span id="attention" hidden></span><strong>工作台</strong><kbd>Tab</kbd></button>
+</header>
+<dialog id="deskStyles" aria-label="办公桌款式">
+ <div class="row"><strong>办公桌</strong><select id="deskStaff" aria-label="选择员工"></select></div>
+ <div id="deskSamples" role="group" aria-label="桌型预览"></div>
+ <div class="row"><small id="deskCaption">款式跟随员工，换座后保留</small><button id="resetDesk">默认款</button><button id="cancelDesk">取消</button><button id="saveDesk">保存</button></div>
+</dialog>
+<dialog id="vinyl" aria-label="休息室黑胶唱片机">
+<button id="vinylClose" style="float:right">关闭</button><b>Listening Room</b>
+<div class="rack"><div class="record"></div><div><strong id="song">休息室唱片机</strong><small id="artist"></small></div></div>
+<div class="rack"><select id="playerApp" aria-label="本地播放器"><option value="spotify">Spotify</option><option value="apple">Apple Music</option><option value="netease">网易云音乐</option><option value="qq">QQ 音乐</option><option value="soda">汽水音乐</option></select><button id="refreshMedia">连接</button></div>
+<div class="rack controls"><button data-media="previous">上一曲</button><button id="vinylToggle" data-media="play">播放</button><button data-media="next">下一曲</button></div>
+<label>应用音量<input id="appGain" type="range" min="0" max="100" disabled><span id="gainText">—</span></label>
+<br><output id="mediaStatus" aria-live="polite"></output><small>请先在本机播放器中打开歌曲。音量仅控制该应用在默认输出设备上的音频会话。</small>
+</dialog>
+<footer>
+<div id="place"><svg aria-hidden="true" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-opacity=".65"/><path d="M22 2v4m0 32v4M2 22h4m32 0h4" stroke="currentColor"/><g id="bearing"><path fill="#ff925e" d="M22 7 16.5 24 22 21 27.5 24Z"/><path fill="currentColor" d="M22 37 16.5 24 22 21 27.5 24Z"/></g></svg>
+<div><strong id="location">曼哈顿总部</strong><small><svg aria-hidden="true" class="ico"><use href="#i-time"/></svg><span id="clock" title="本机时间"></span></small></div></div>
+<span id="staffCount"></span>
+<details id="keysHelp" class="pop"><summary><svg aria-hidden="true" class="ico"><use href="#i-keys"/></svg>操作指南<kbd>?</kbd></summary>
+<div class="menu">
+<strong>键鼠操作</strong>
+<div><kbd>W A S D</kbd>移动</div><div><kbd>Shift</kbd>奔跑</div><div><kbd>C</kbd>蹲下</div><div><kbd>Space</kbd>跳跃 / 持械使用</div>
+<div><kbd>E</kbd>互动</div><div><kbd>V</kbd>切换视角</div><div><kbd>N</kbd>员工标识</div><div><kbd>H</kbd><span id="watchKey">看手</span></div><div><kbd>R</kbd><span id="resetKey">归位</span></div>
+<div><kbd>J</kbd>查看提醒</div><div><kbd>Tab</kbd>工作台</div><div><kbd>Esc</kbd>释放鼠标</div>
+<div><kbd>Q</kbd>轻推空椅或摆件 / 收起装备</div>
+<small>单击场景后，移动鼠标转动视角。</small></div></details>
+</footer>
+<section id="beltPanel" aria-label="跑步机调速" hidden>
+<div><strong id="beltSpeed">6.0</strong><small>km/h</small><small id="beltTarget"></small><small id="beltInfo"></small></div>
+<div><button id="beltSlower" aria-label="减速">−</button><input type="range" id="beltRange" aria-label="目标速度（公里每小时）" min="2" max="18" step="0.5" value="6"><button id="beltFaster" aria-label="加速">+</button></div>
+<div><button data-pace="5">步行 5</button><button data-pace="9">慢跑 9</button><button data-pace="14">快跑 14</button><button id="beltStop">结束 E</button></div>
+</section>
+<button id="prompt" hidden><kbd>E</kbd>　与 Alex 对话</button>
+<nav id="guide" aria-label="办公室">
+<button id="openProjects"><svg aria-hidden="true" class="ico"><use href="#i-board"/></svg>任务看板</button>
+<button id="map" title="楼层导航 M"><svg aria-hidden="true" class="ico"><use href="#i-map"/></svg>楼层<kbd>M</kbd></button>
+<button id="projects" title="项目席位"><svg aria-hidden="true" class="ico"><use href="#i-seat"/></svg>席位</button>
+<button data-meeting title="全员会议 G"><svg aria-hidden="true" class="ico"><use href="#i-team"/></svg><span>全员会议</span><kbd>G</kbd></button>
+<button id="inspect" title="查验成果 I"><svg aria-hidden="true" class="ico"><use href="#i-files"/></svg>成果<kbd>I</kbd></button>
+<details class="pop" id="officeMore"><summary title="更多操作" aria-label="更多操作"><svg aria-hidden="true" class="ico"><use href="#i-more"/></svg></summary>
+<div class="menu">
+<div class="menuColumn"><div class="menuSection">团队与协作</div>
+<button id="coMenu"><span id="coBadge">公司运营</span><kbd>O</kbd></button><button id="coMobile">工作手机<kbd>P</kbd></button><button id="staffOffice">招聘与考核<kbd>K</kbd></button>
+<button id="showWall">项目进度墙</button>
+<div class="menuSection">办公室布置</div>
+<button id="styleDesk">办公桌样式<kbd>B</kbd></button>
+<button id="customStaff">员工与摆件</button>
+<button id="atmosphere">天气与声场</button>
+<button id="vinylOpen">黑胶唱片机</button>
+</div><div class="menuColumn"><div class="menuSection">系统与显示</div>
+<button id="liteMode">纯管理模式</button><button id="systemMenu">性能与系统</button>
+<button id="connectionHelp">接入诊断</button>
+<button id="graphics" title="点击切换画质">画质 · 中</button>
+<button id="frameRate">帧率 · 均衡</button>
+
+<div class="menuSection trips">员工互动</div>
+<button hidden data-trip="咖啡">请 Alex 喝咖啡</button><button hidden data-trip="饮水">让 Alex 去饮水</button><button hidden data-trip="休息">让 Alex 休息</button>
+</div></div></details>
+</nav>
+<div id="note">正在加载曼哈顿总部…</div>
+<section id="tour" hidden aria-label="楼层导航">
+<div class="floorTitle"><div><small>曼哈顿 &nbsp; / &nbsp; 68 层</small><h2>楼层导航</h2></div><svg class="skyline" viewBox="0 0 480 100" aria-hidden="true"><use href="#city"/></svg><button id="hideMap" aria-label="关闭导航"><svg aria-hidden="true" class="ico"><use href="#i-close"/></svg></button></div>
+<div id="floorPlan"><div class="floorCaption">项目工位 <span>每组六席，按项目增减</span></div>
+<div id="islands"></div><div id="destinations"></div>
+<div class="mapKey"><svg aria-hidden="true" class="ico"><use href="#i-pin"/></svg><span id="youAreHere"></span><span>点击地点前往</span><kbd>Esc</kbd>关闭</div></div>
+</section>
+<section id="caseBar" hidden aria-label="机箱特写"><span>拖动旋转　滚轮缩放</span><button>1　正面</button><button>2　侧透</button><button>3　全景</button><button id="caseReview">E　成果</button><button id="caseExit">F　返回</button></section>
+<div id="officeReports" aria-live="polite"></div>
+<div id="confirmed" hidden></div><div id="reticle"  hidden></div><aside hidden aria-label="工作会话">
+<div class="boardTop">
+<svg class="brand" aria-hidden="true"><use href="#brand"/></svg><h2>工作台</h2><small id="taskCount" aria-live="polite"></small>
+<button id="boardProjects"><svg class="ico" aria-hidden="true"><use href="#i-board"/></svg>任务看板</button><button id="openOps">审批与异常</button>
+<details id="deskMore" class="pop"><summary>更多操作 <span aria-hidden="true">⌄</span></summary>
+<div class="boardMenu">
+<button id="openPeople">招聘与考核</button>
+<button id="openBrief">项目会议</button>
+<button id="openPlan">工位与屏幕</button>
+<button id="coOpen">公司运营</button>
+</div></details>
+<button data-meeting><svg aria-hidden="true" class="ico"><use href="#i-team"/></svg><span>全员会议</span><kbd>G</kbd></button>
+<button id="deskLight" aria-pressed="true">关台灯</button><button id="standUp" hidden>起身</button>
+<button id="newTask" class="primary"><svg aria-hidden="true" class="ico"><use href="#i-plus"/></svg>新任务</button>
+<button id="expandBoard" aria-label="展开工作台" title="展开工作台"><svg aria-hidden="true" class="ico"><use href="#i-expand"/></svg></button><button id="close" aria-label="关闭面板" title="关闭 · Esc"><svg aria-hidden="true" class="ico"><use href="#i-close"/></svg></button></div>
+<div id="boardBody">
+<div id="agentList">
+<label id="agentQuery"><svg aria-hidden="true" class="ico"><use href="#i-search"/></svg><input type="search" id="agentSearch" placeholder="搜索项目、员工或消息" aria-label="搜索会话"></label>
+<div id="filters" role="group" aria-label="筛选会话">
+<button data-status="all" aria-pressed="true">全部</button><button data-status="work">工作中</button><button data-status="idle">空闲</button><button data-status="issue">需关注</button></div>
+<button id="revealSession" hidden>当前会话已被筛掉　清除筛选</button>
+<div id="taskRows" aria-label="按项目分组的会话"></div></div>
+<div id="taskDetail">
+<div id="taskHeading"><span class="agentIcon" id="taskIcon"></span><div><div class="titleLine"><strong id="taskTitle"></strong><span id="taskPhase" class="health"></span></div><div id="path"></div></div><button id="closeTask">关闭会话</button></div>
+<div id="taskNext" hidden><div><strong></strong><span></span></div><button type="button"></button>
+<div id="inlineRequest" hidden><code></code><div><button type="button" id="inlineDeny">拒绝</button><button type="button" id="inlineAllow">允许一次</button></div></div></div>
+<div id="dispatch">
+<label>工作目录<select id="workspace"></select></label>
+<label>本机 Agent<select id="deskAgent"><option value="Codex">Codex</option><option value="Claude">Claude</option><option value="Antigravity">Antigravity</option><option value="DeepSeek">DS · DeepSeek</option></select></label>
+</div>
+<div id="taskTabs"><button class="active" id="messages">会话</button><button id="watchDesk">实时屏幕 ↗</button><button id="log">运行日志</button><button id="diff">项目改动</button><button id="inspectAlex">项目成果</button></div>
+<pre aria-label="最近的会话内容"></pre>
+<div id="emptyTask"><svg viewBox="0 0 480 100" aria-hidden="true"><use href="#city"/></svg><span>在下方写下任务。</span><button id="planTeam">交给多人协作 →</button></div>
+<button hidden id="output"></button>
+<small id="agentInfo"></small><div id="receipt" role="status"></div><div id="error" role="alert"></div>
+<div id="composer">
+<textarea maxlength="16000" rows="3" aria-label="任务指令"></textarea>
+<div class="boardActions">
+<button id="stop">中断</button><button id="openDesktop" hidden>打开原会话</button><button id="urge" title="填入催办内容，不会自动发送">督促干活</button>
+<button id="resume">继续</button><small class="sendHint">Ctrl ↵</small><button id="run" class="primary">派发任务</button><button id="steer" class="primary">发送消息</button>
+</div></div></div></div></aside>
+<dialog id="projectsPanel">
+<button id="leaveProjects" aria-label="关闭"><svg aria-hidden="true" class="ico"><use href="#i-close"/></svg></button><h2>项目席位</h2>
+<p id="syncNote"></p><div id="projectRows"></div>
+<small>点击项目到达工位，靠近员工按 E 打开会话。</small>
+</dialog>
+<dialog id="company" class="studioDialog" aria-label="运营中心">
+<div class="studioBar"><strong id="coTitle"></strong><select id="coProject" aria-label="项目范围"></select><button id="coRefresh">刷新</button><button id="coExit" aria-label="关闭运营中心">×</button></div>
+<div id="coGrid"><div id="coNav"></div><section id="coBody"></section></div>
+<div id="coStatus" role="status"></div>
+</dialog>
+<dialog id="liftTrip" class="studioDialog" aria-label="乘坐电梯"></dialog>
+<span id="coFloor" hidden></span>
+<dialog id="people" class="studioDialog" aria-label="人事">
+<div class="studioBar"><strong>人事</strong><button data-hr="review">绩效考核</button><button data-hr="hire">招聘</button><button data-hr="history">离职记录</button><button class="exitStudio" aria-label="关闭人事">×</button></div>
+<section id="hrHire" hidden>
+<form id="hireForm">
+<small>01　/　新员工</small><h2>安排第一份工作</h2>
+<div class="hrPair"><label>姓名（可选）<input id="hireName" maxlength="16" placeholder="自动分配"></label><label>项目<select id="hireProject"></select></label></div>
+<div class="hrPair"><label>本机 Agent<select id="hireAgent"></select></label><label id="modelRow">Codex 模型（可选）<input id="hireModel" maxlength="64" pattern="[a-zA-Z0-9_.\-]+" placeholder="使用本机默认模型"></label></div>
+<label>首份任务<textarea required id="hireTask" maxlength="12000" rows="5" placeholder="写明交付内容、范围和验收条件"></textarea></label>
+<small id="hirePath"></small>
+<p>入职后立即创建真实会话并发送首份任务，可能消耗额度或更改项目文件。检测到工具不代表已经登录。</p>
+<button id="hireSend" class="ink">招聘并派发</button>
+</form></section>
+<section id="hrRoster">
+<div class="hrLine"><h2 id="hrHeadline"></h2><select id="hrProject" aria-label="按项目筛选员工"></select><select id="hrSort" aria-label="员工排序"><option value="default">默认顺序</option><option value="done">完成最多</option><option value="rework">返工最多</option><option value="token">Token 最多</option></select></div>
+<div id="hrSummary"></div>
+<div id="hrScroll"><table><thead><tr><th>员工 / 会话</th><th>项目</th><th>状态</th><th>完成</th><th>返工</th><th>出错</th><th>中断</th><th>Token</th><th>操作</th></tr></thead><tbody id="hrRows"></tbody></table></div>
+<p id="hrEmpty" hidden></p>
+<small id="hrLegend"></small>
+</section>
+<div id="hrMessage" role="status"></div>
+</dialog>
+<dialog id="hrDecision" class="studioDialog" aria-label="人事确认">
+<section><h2 id="hrTitle"></h2><p id="hrPerson"></p><p id="hrWarning"></p><textarea hidden id="hrRevision" rows="4" maxlength="10000" placeholder="说明要修改的地方和验收标准"></textarea>
+<div class="hrLine"><button id="hrCancel">取消</button><button id="hrConfirm" class="ink">确认</button></div></section>
+</dialog>
+<div id="patrol" hidden><div id="patrolStatus"></div><strong id="patrolName"></strong><div id="patrolWork"></div><small id="patrolKeys"></small></div>
+<dialog id="ops" class="studioDialog" aria-label="审批与异常">
+<div class="studioBar"><button data-ops="issues">审批与异常</button><button data-ops="usage">用量统计</button><button data-ops="deliveries">交付汇报</button><button class="exitStudio" aria-label="关闭审批与异常">×</button></div>
+<div class="opsFilters"><select aria-label="筛选项目" id="opsProject"></select><span id="opsSummary"></span></div>
+<section id="opsMain"><div id="opsList"></div><div id="opsDetail"></div></section>
+<div class="planNotice" id="opsNote" role="status"></div>
+</dialog>
+<dialog id="planning" class="studioDialog" aria-label="项目协作">
+<div class="studioBar"><select id="planScope" aria-label="选择项目"></select><button id="planTab">工位与屏幕</button><button id="briefTab">项目会议</button><button id="projectMore">打开任务看板</button><button class="exitStudio" aria-label="关闭项目面板">×</button></div>
+<section id="planBoard">
+<div class="planLine"><strong>工位与屏幕</strong><span id="boardSummary"></span><button id="addTicket" class="ink">＋ 新建待办</button></div>
+<div id="lanes"></div>
+<div class="planLine"><strong>分配给</strong><small>把待办拖到员工姓名上，确认后发送</small></div>
+<div id="recipients"></div></section>
+<section id="briefRoom" hidden>
+<div class="planLine"><strong>项目会议</strong><span id="attendance"></span><button id="gatherTeam">进入会议室</button></div>
+<div id="briefGrid"><div><label>共同议题<textarea id="agenda" rows="4" maxlength="4000" placeholder="例如，讨论新版登录页的范围、分工和验收标准。"></textarea></label>
+<small>任意成员都可入座。征求建议会将议题和已有结论发给勾选的空闲会话，请求只讨论、不改文件。仍会调用真实 Agent。</small>
+<button id="consultTeam">征求建议</button>
+<label>会议结论<textarea id="decision" rows="4" maxlength="4000" placeholder="整理采纳的建议。执行时全员收到议题、结论和各自的分工。"></textarea></label>
+<small>只发送勾选成员各自的任务。请分开文件范围，避免并发编辑冲突。</small>
+<button class="ink" id="assignTeam">分派并执行</button></div><div id="briefMembers"></div></div>
+</section><div class="planNotice" id="planStatus" role="status"></div>
+</dialog>
+<dialog id="ticket" class="studioDialog" aria-label="任务详情"><div class="studioBar"><strong id="ticketTitle">新建待办</strong><button class="exitStudio" aria-label="关闭任务">×</button></div>
+<section><label>任务内容<textarea id="ticketBody" rows="6" maxlength="12000" placeholder="写下任务要求和验收标准"></textarea></label>
+<label>负责人<select id="ticketOwner"></select></label><small id="ticketNote"></small><div class="ticketActions"><button id="deleteTicket">删除</button><button id="saveTicket">存为待办</button><button class="ink" id="sendTicket">确认发送</button></div></section></dialog>
+<dialog id="liveDesk" class="studioDialog" aria-label="放大工位屏幕">
+<div class="studioBar"><strong id="screenName"></strong><span id="screenPhase"></span><button id="jumpSession">打开会话</button><button class="exitStudio" aria-label="关闭屏幕">×</button></div>
+<div id="monitorModes"><button data-mode="auto">实时</button><button data-mode="patch">代码</button><button data-mode="terminal">终端</button><button data-mode="image">图片</button><button data-mode="web">网页预览</button><button id="reloadPreview">刷新网页</button></div>
+<pre id="liveText"></pre><div id="livePhoto" hidden><img alt="最新图片"></div><iframe hidden title="已绑定的本机项目" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+<div class="planNotice" id="displayInfo"></div></dialog>
+<dialog id="viewer"><button id="dismiss">关闭</button><img id="result" hidden><pre id="content"></pre></dialog>
+<dialog id="review" aria-label="项目成果">
+<div class="bar"><strong>项目成果　 /　<span id="reviewTitle"></span></strong><button id="prevReport">←　A</button><span id="reportCount"></span><button id="nextReport">D　→</button><button id="leaveReview">返回　E</button></div>
+<main><section id="portfolio"><div id="imageArea" hidden><img id="reportImage" draggable="false" hidden alt="项目截图"><div id="imageTools"><button id="zoomOut" aria-label="缩小">−</button><button id="zoomReset" title="适应窗口">100%</button><button id="zoomIn" aria-label="放大">＋</button></div></div><div id="reportBody"></div>
+<div id="fileMeta"><strong id="fileTitle"></strong><span id="reportTime"></span><button id="verifyReport" hidden>标记验收</button><button id="forgetReport" hidden>移除</button></div></section>
+<section id="reviewInfo"><small id="reviewLabel"></small><h2 id="reviewName"></h2><select id="reviewProjects" aria-label="选择项目"></select><p id="reviewStatus"></p>
+<button id="talkReport">对话与派单</button>
+<small id="buildSource"></small><button id="linkBuild" hidden>读取此会话的游戏</button><button id="playReport" class="accent"></button>
+<details id="binding"><summary>绑定本机试玩</summary>
+<small>网页自动读取 play、dist 或 build 下的 index.html。Windows 游戏请导出到 play 文件夹。也可填入已启动的本机游戏地址，清空后恢复自动读取。</small>
+<input id="buildURL" type="url" placeholder="http://localhost:5173/" aria-label="本机试玩地址"><button id="saveBuild">保存</button></details>
+<small id="privacy"></small><p id="reviewMessage" role="status"></p></section>
+</main>
+<div class="bar"><button id="captureReport">截取现场</button><button id="importReport">导入截图 / 报告</button>
+<input hidden id="reviewFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,.md,.txt,.log,.json"><small>手动归档仅保存在当前浏览器</small></div>
+</dialog>
+<dialog id="nativeGame" aria-labelledby="nativeTitle">
+<small>WINDOWS　/　独立游戏</small><h2 id="nativeTitle"></h2>
+<p id="nativeSource" hidden></p>
+<p id="nativeState" role="status"></p>
+<button id="leaveNative">返回办公室</button>
+<button id="confirmNative" hidden>确认启动</button>
+</dialog>
+<dialog id="playback" aria-label="本机试玩"><div class="bar"><strong id="playTitle"></strong><small id="playHint">若项目禁止嵌入，请在新标签页打开</small><button id="reloadBuild">重新加载</button><button id="separateBuild">新标签页打开</button><button id="exitBuild">返回办公室</button></div><iframe title="项目试玩" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer"></iframe></dialog>
+<dialog id="welcome" class="studioDialog" aria-labelledby="welcomeTitle">
+<div class="studioBar"><svg class="brand" aria-hidden="true"><use href="#brand"/></svg><strong>智能体办公室</strong><button id="exitWelcome" aria-label="关闭引导">×</button></div>
+<section>
+<div class="welcomeArt" aria-hidden="true"><svg viewBox="0 0 480 100"><circle cx="307" cy="43" r="30" fill="#f2c099"/><use href="#city"/></svg></div>
+<h2 id="welcomeTitle">欢迎来到办公室</h2>
+<p id="startHints">每位员工对应一条真实的 Agent 会话。</p>
+<div class="choosePath">
+<button id="enterOffice"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg><b>进入 3D 办公室</b><span>WASD 移动 · E 互动 · Tab 工作台</span><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button>
+<button id="goBoard"><svg class="ico" aria-hidden="true"><use href="#i-seat"/></svg><b>打开工作台</b><span>派发任务、查看进度、处理审批</span><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button>
+</div>
+<details id="connectDetails"><summary><span id="systemCheck" role="status">正在检查本机服务…</span><span>接入详情</span></summary>
+<div class="linkTitle"><strong>本地工具</strong><button id="recheck">重新检测</button></div>
+<div id="availableTools"></div>
+<details id="notFound"><summary>其他支持的工具</summary><div></div></details>
+<p id="connectionTip"></p>
+<small>这里只检测工具，不验证登录状态，也不会派发任务。</small></details>
+<p class="liveTip">命中员工将尝试发送「继续干活」，可能扣费或改动文件。</p>
+</section>
+<div class="welcomeFoot"><button id="welcomeLite">纯管理模式 →</button><span>不加载 3D，适合后台办公</span></div>
+</dialog>
+<script type="module" src="/boot.js" data-office="/room.js"></script></html>

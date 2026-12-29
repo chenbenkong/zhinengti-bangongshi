@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+app="$(cd "$(dirname "$0")/../.." && pwd -P)"
+dir="$HOME/Applications"
+target="$dir/Slave Your Agents.app"
+if [ "$app" != "$target" ] && [ ! -e "$target" ]; then
+ mkdir -p "$dir"
+ tmp="$(mktemp -d "$dir/.office-XXXXXXXX")"
+ /usr/bin/ditto "$app" "$tmp/Office.app"
+ /bin/mv "$tmp/Office.app" "$target"
+ rmdir "$tmp"
+ app="$target"
+fi
+cd "$app/Contents/Resources"
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
+if ! ./node desktop.mjs; then
+ /usr/bin/osascript -e 'display alert "Slave Your Agents" message "Office failed to start. Check your local port and permissions."'
+ exit 1
+fi

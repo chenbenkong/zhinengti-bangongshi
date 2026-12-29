@@ -1,0 +1,39 @@
+@font-face{font-family:Manrope;src:url('/manrope.woff2') format('woff2');font-weight:200 800;font-display:swap}
+:root{
+ --cn:MiSans,"MiSans Regular","PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei UI",sans-serif;
+ --sans:Manrope,var(--cn);
+ --heading:Manrope,"Noto Sans SC","PingFang SC","Noto Sans CJK SC","Microsoft YaHei UI",sans-serif;
+ font-synthesis:none;
+ --ink:#1b2927;
+ --muted:#64716e;
+ --paper:#fbfbf9;
+ --mist:#f4f6f5;
+ --line:#dfe5e2;
+ --pine:#14614e;
+ --deep:#0e473c;
+ --tint:#e3f1eb;
+ --amber:#925313;
+ --wheat:#fff6e6;
+ --danger:#ac4031;
+ --lift:0 16px 54px #152d2524,0 2px 8px #152d2510;
+ font-variant-numeric:tabular-nums;
+}
+:focus-visible{outline:2px solid #428272;outline-offset:3px}
+:where(button,input,select,textarea){font:inherit}
+:where(button,summary){transition:color .14s,background .14s,border-color .14s}
+:where(aside,dialog,main) ::selection{background:#cfebdc;color:#132d25}
+:where(aside,dialog,main){scrollbar-color:#c5ceca transparent;scrollbar-width:thin}
+@media(prefers-reduced-motion:reduce){button,summary{transition:none}}
+
+
+/* Shared across the 3D overlay, management page and phone. */
+:root body :is(h1,h2,h3,#taskTitle,#welcomeTitle,.choosePath b){
+ font-family:var(--heading);font-weight:500;letter-spacing:.015em
+}
+:root body :is(.agentLine strong,.headline strong,#people b,#prCenter article b,.item strong,.boardTop button,button.ink){
+ font-weight:500;letter-spacing:.01em
+}
+:root body :is(.taskMeta,#path,#taskPhase,.health,.taskAbstract){font-weight:450;letter-spacing:.015em}
+:root body :is(.taskMeta time,#prCenter small,#connection,#taskCount,#tally){font-variant-numeric:tabular-nums}
+:root body :is(#identity b,header .wrap>b,#welcome .studioBar strong){font-weight:660;letter-spacing:-.025em}
+:root body :is(.bubble small time,#taskRows small em,#filters span){font:500 12px var(--sans);letter-spacing:.02em}

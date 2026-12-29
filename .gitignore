@@ -1,0 +1,19 @@
+node_modules/
+studio/
+.env*
+*.log
+.DS_Store
+
+/assets/operator.glb
+
+/dist/
+# Local game exports stay out of the office repository.
+*.exe
+/play/
+/build/
+/builds/
+/export/
+/exports/
+/Windows/
+/WindowsNoEditor/
+/Win64/

@@ -1,0 +1,30 @@
+#syFPS:not([hidden]){position:fixed;bottom:20px;right:22px;background:#182520d9;color:#f7f7f3;font:600 13px/1.5 Consolas,monospace;padding:5px 10px;border-radius:6px;pointer-events:none;z-index:11}
+@media(max-width:920px){#syFPS:not([hidden]){bottom:88px;right:12px}}
+#sySystem{margin:auto;position:fixed;inset:0;width:min(94vw,680px);height:fit-content;max-height:86vh;overflow:auto;padding:24px;color:#232a24;background:#fcfcf8;border:1px solid #d2d7d0;border-radius:15px;font:14px/1.6 var(--sans);box-shadow:0 22px 66px #10181032;text-align:left;box-sizing:border-box}
+#sySystem::backdrop{background:#14231f5c}
+#sySystem h2{font-size:22px;letter-spacing:0;margin:0}
+#sySystem h3{font-size:16px;color:inherit;margin:16px 0 6px}
+#sySystem p{color:#59675f;margin:10px 0}
+#sySystem button,#sySystem input,#sySystem select{font:inherit;background:white;border:1px solid #cdd3ca;color:#25332b;padding:7px 12px;border-radius:7px;cursor:pointer;display:inline-block;width:auto;margin:0;min-height:0}
+#sySystem [hidden]{display:none!important}
+#sySystem input[type=checkbox]{vertical-align:middle}
+#sySystem button:disabled{opacity:.55}
+#sySystem button:hover{background:#f0f2ec}
+#sySystem .syRow,#sySystem .syTabs{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:12px}
+#sySystem .syRow>*:first-child{margin-right:auto}
+#sySystem .syTabs{border-bottom:1px solid #d6dbd4;margin:12px 0 20px;gap:4px}
+#sySystem .syTabs button{border:0;background:none;border-radius:0;border-bottom:2px solid transparent}
+#sySystem .syTabs .on{border-color:#115d46;color:#115d46;font-weight:bold}
+#sySystem small{font:12px/1.6 "Segoe UI",sans-serif;letter-spacing:.03em;color:#65766c}
+#sySystem .syMeters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#sySystem .syMeters div{background:#eaf0e9;border-radius:8px;padding:12px}
+#sySystem .syMeters strong{display:block;color:#144d3d;font-size:20px}
+#sySystem table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;margin:18px auto}
+#sySystem :is(td,th){padding:8px 5px;border-bottom:1px solid #dce1d9}
+#sySystem :is(td,th):first-child{text-align:left}
+#sySystem th{font-weight:500;color:#576055}
+#sySystem a{color:#145943;text-decoration:underline;margin-right:16px}
+#sySystem canvas{display:block;position:static;width:196px;height:196px;pointer-events:none}
+#sySystem code{display:block;overflow-wrap:anywhere}
+#sySystem output{color:#9d4528}
+@media(max-width:560px){#sySystem{padding:14px}#sySystem .syMeters{grid-template-columns:repeat(2,1fr)}#sySystem .syTabs button{padding:8px 5px}}

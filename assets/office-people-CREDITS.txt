@@ -1,0 +1,13 @@
+Office character assets for Slave Your Agents. Head, eyebrow, eye and hair meshes were fitted to the office skeleton. Coordinates, proportions, materials and animation were adapted for Three.js.
+
+MakeHuman hm08 basemesh. Data Collection AB, Joel Palmius and Jonas
+Hauquier (2020). CC0 1.0. Adapted into head and hand variants with fitted eyes, brows, colours and materials.
+https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Infinite, 3D Head Scan by Lee Perry-Smith (www.triplegangers.com)
+https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+The office models incorporate adapted local contours, displacement, albedo and specular samples onto
+the original character topology. No endorsement by the author is implied.

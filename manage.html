@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智能体办公室</title>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/manage.css">
+<body>
+<header><div class="wrap">
+ <b><svg width="28" height="27" aria-hidden="true" viewBox="0 0 34 32"><path fill="currentColor" d="M1 29V14l7-3v18zm10 0V8l8-4v25zm11 0V13l7 3v13z"/><path fill="#eb965c" d="M22 3h7v7h-7z"/></svg>智能体办公室</b>
+ <span id="connection">正在连接</span>
+ <nav hidden id="local"><button id="systemMenu">性能与系统</button><button id="fullMode">进入 3D</button></nav>
+</div></header>
+<main class="wrap">
+<section hidden id="pair">
+ <small>远程访问</small><h1>连接办公室</h1>
+ <p>请先核对电脑上的证书指纹，再输入一次性配对码。</p>
+ <form id="pairing"><input id="pin" inputmode="numeric" placeholder="8 位配对码" pattern="[0-9]{8}" required autocomplete="off" maxlength="8"><button class="ink">配对</button></form>
+</section>
+<section id="park" hidden><small>待机中</small><h1>办公室已隐藏</h1><p>3D 已卸载，后台任务仍在运行。可关闭这个标签页。</p><button id="resume">返回工作台</button></section>
+<section hidden id="workspace">
+ <div class="title">
+  <div class="headgroup"><h1>会话工作台</h1><select id="scope" aria-label="筛选项目"></select></div>
+  <div class="headgroup"><button hidden id="openProjects"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-16v16"/></svg>任务看板</button><button class="ink" id="add">＋　派发任务</button></div>
+ </div>
+ <div class="line" id="filters" role="group" aria-label="会话状态"></div>
+ <section id="queue" hidden></section>
+ <div class="panes">
+  <aside><div class="searchBox"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="find" type="search" placeholder="查找项目、员工或任务" aria-label="查找项目、员工或任务"></div><div id="people"></div></aside>
+  <article id="view" hidden>
+   <div id="detail"></div>
+   <div id="actions"></div>
+   <form id="send" hidden><textarea id="more" maxlength="10000" placeholder="追加指令…" aria-label="发送到当前会话" required></textarea><div class="submitRow"><small id="receiver"></small><button class="ink">发送指令</button></div></form>
+  </article>
+  <article id="create" hidden>
+   <div class="createTitle"><h2>派发新任务</h2><button type="button" id="cancelCreate" hidden>返回会话</button></div>
+   <p class="formHelp">选择一个 Agent，发送后会新建一条会话。</p>
+   <form id="dispatch">
+    <div class="fields"><label>工作项目<select id="project" required></select></label>
+    <label>执行 Agent<select id="provider" required></select></label></div>
+    <label>任务<textarea id="task" placeholder="说明目标、范围和验收标准" required maxlength="10000"></textarea></label>
+    <p id="hint"></p><div class="submitRow"><button class="ink" id="startJob">确认派发</button><button hidden id="makeTeam" type="button">交给多人协作 →</button></div>
+   </form>
+  </article>
+  <article id="empty" hidden><h2>没有匹配的会话</h2><p>调整项目、状态或搜索关键词。</p><button id="resetFilters">查看全部会话</button></article>
+ </div>
+</section>
+<p id="info" role="status"></p>
+</main>
+<script type="module" src="/manage.js"></script></body></html>
