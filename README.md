@@ -97,6 +97,10 @@ node launch.mjs
 
 默认任务目录是未纳入版本控制的 `studio/`。想使用自己的仓库，先退出服务，再运行 `node launch.mjs --project="/path/to/trusted/project"`。建议先在空目录体验。程序不需要管理员权限。
 
+### 云平台部署
+
+设置环境变量 `PORT` 时，服务自动监听 `0.0.0.0` 并接受同源反向代理请求；本地直接运行仍只监听 `127.0.0.1`。云端实例没有本机 Agent CLI，可作为 3D 办公室、工作台与界面演示访问。
+
 ### 给安装 Agent 的提示词
 
 > 请把 https://github.com/chenbenkong/zhinengti-bangongshi 克隆到一个新的本地目录，先阅读 README.md 和 package.json。检查 Node.js 版本至少为 20，确认 npm 可用。在仓库中运行 node launch.mjs，保持服务运行并打开它打印的本机地址。若 4322 被占用，在当前进程设置 SYA_PORT 为一个空闲端口再启动。核对办公室能加载、Tab 工作台和 G 会议室可用，报告检测到的 Agent 和本机地址。首次用默认 studio，不覆盖已有项目、不读取或输出密钥、不自动派单，也不要修改已有 Agent 的权限或登录状态。

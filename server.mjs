@@ -16,7 +16,18 @@ import {readFileSync,realpathSync,createReadStream} from 'node:fs'
 import {resolve,isAbsolute} from 'node:path'
 import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
-const port=Number(process.env.SYA_PORT||4322), host='127.0.0.1:'+port, url='http://'+host
+const port=Number(process.env.SYA_PORT||process.env.PORT||4322), host='127.0.0.1:'+port, url='http://'+host
+const openDeployment=!!process.env.PORT&&!process.env.SYA_PORT
+const bind=process.env.SYA_HOST||(openDeployment?'0.0.0.0':'127.0.0.1')
+function sameOrigin(req){
+ if(req.headers.origin===url)return true
+ if(!openDeployment)return !req.headers.origin
+ if(req.headers['sec-fetch-site']==='same-origin')return true
+ if(!req.headers.origin)return true
+ const proto=req.headers['x-forwarded-proto']?.split(',')[0].trim()||'https'
+ const reqHost=req.headers['x-forwarded-host']?.split(',')[0].trim()||req.headers.host||''
+ return req.headers.origin===proto+'://'+reqHost
+}
 if(!process.argv.some(a=>a.startsWith('--project=')))mkdirSync('studio',{recursive:true})
 const cwd=realpathSync(resolve(process.argv.find(a=>a.startsWith('--project='))?.slice(10)||'studio'))
 const files={'/':'index.html','/office.css':'office.css','/room.js':'room.js','/three.module.js':'node_modules/three/build/three.module.js','/three.core.js':'node_modules/three/build/three.core.js'}
@@ -110,7 +121,7 @@ http.createServer((req,r)=>{
  r.setHeader('Cache-Control','no-store')
  r.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; connect-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-src http://127.0.0.1:* http://localhost:*; frame-ancestors 'none'")
  function end(code,msg=''){r.writeHead(code);r.end(msg)}
- if(req.headers.host!==host||req.headers['sec-fetch-site']==='cross-site'||(req.headers.origin&&req.headers.origin!==url))return end(403)
+ if((!openDeployment&&req.headers.host!==host)||req.headers['sec-fetch-site']==='cross-site'||!sameOrigin(req))return end(403)
  if(p.startsWith('/tray/'))return desk.trayAction(req,end).catch(()=>end(503))
  if(p==='/window'&&req.method==='GET'&&req.headers['sec-fetch-site']==='same-origin')return desk.watch(r)
  function report(){
@@ -207,7 +218,7 @@ http.createServer((req,r)=>{
   r.setHeader('Content-Type',(files[p].endsWith('.html')?'text/html':'text/javascript')+';charset=utf-8')
   return end(200,readFileSync(files[p]))
  }
- if(req.method!=='POST'||req.headers.origin!==url||req.headers['content-type']!=='text/plain')return end(403)
+ if(req.method!=='POST'||!req.headers.origin||!sameOrigin(req)||req.headers['content-type']!=='text/plain')return end(403)
  let body=''
  req.setEncoding('utf8').on('data',s=>{if(body.length<=16000)body+=s}).on('end',()=>{
   if(p==='/native-play'){
@@ -279,7 +290,7 @@ http.createServer((req,r)=>{
    return id
   }).then(key=>end(200,key),e=>end(e.message==='刚刚已催办'?429:409,e.message))
  })
-}).listen(port,'127.0.0.1',()=>{
+}).listen(port,bind,()=>{
  console.log(url,cwd)
  if(!fixture&&process.platform==='win32'&&(process.argv.includes('--open')||process.argv.includes('--tray')||process.argv[1]?.endsWith('Office-Host.mjs'))&&!process.argv.includes('--no-tray'))desk.startTray()
  if(process.argv.includes('--open')){
