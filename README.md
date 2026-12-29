@@ -1,6 +1,6 @@
 # 智能体办公室
 
-> 中文版：在原有功能上新增 DeepSeek Harness（DSH）与 WorkBuddy 支持；界面、文档与仓库名称统一使用中文。
+> 中文版：在原有功能上新增 DeepSeek Harness（DSH）与 WorkBuddy 支持；界面、文档与项目名称使用中文；GitHub 仓库标识受平台限制使用拼音 zhinengti-bangongshi。
 
 **让本机的 Agent 坐进一间 3D 办公室。** 按 **Tab** 给 Codex、Claude Code、DeepSeek Harness（DSH）、WorkBuddy、Antigravity 和 DeepSeek 派活，走到工位看进度、审代码。等游戏做好，走到中庭按 **E** 就能玩。想省资源，可以关掉 3D，只用管理面板。
 
