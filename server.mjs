@@ -15,11 +15,117 @@ import {spawn} from 'node:child_process'
 import {readFileSync,realpathSync,createReadStream} from 'node:fs'
 import {resolve,isAbsolute} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {randomBytes} from 'node:crypto'
+import cloudConfig from './cloud-config.mjs'
+import {relayHub} from './relay.mjs'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const port=Number(process.env.SYA_PORT||process.env.PORT||4322), host='127.0.0.1:'+port, url='http://'+host
 const localHosts=new Set([host,'localhost:'+port])
 const openDeployment=!!process.env.PORT&&!process.env.SYA_PORT
 const bind=process.env.SYA_HOST||(openDeployment?'0.0.0.0':'127.0.0.1')
+const cloud=relayHub()
+const cloudSessions=new Map()
+function cloudCookie(id,clear=false){
+ const secure=process.env.SYA_CLOUD_INSECURE_COOKIE==='1'?'':'; Secure'
+ return 'sya_cloud='+id+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+(clear?0:604800)+secure
+}
+function cloudSession(req){
+ const match=/(?:^|;\s*)sya_cloud=([a-f0-9]{24,64})/.exec(req.headers.cookie||'')
+ if(!match)return null
+ const item=cloudSessions.get(match[1])
+ if(!item||item.expires<Date.now()){cloudSessions.delete(match[1]);return null}
+ return {...item,id:match[1]}
+}
+async function verifyCloudToken(token){
+ const endpoint=process.env.SYA_CLOUD_AUTH_URL||(cloudConfig.endpoint.replace(/\/+$/,'')+'/.cloud/auth/v1/user/me')
+ try{
+  const res=await fetch(endpoint,{headers:{Authorization:'Bearer '+token,'x-wb-webapp-access-key':cloudConfig.publishableKey},signal:AbortSignal.timeout(10000)})
+  if(!res.ok)return null
+  const data=await res.json()
+  const raw=data?.user||data?.data?.user||data?.data||data
+  if(!raw||typeof raw!=='object')return null
+  const uid=typeof raw.sub==='string'?raw.sub:typeof raw.uid==='string'?raw.uid:typeof raw.id==='string'?raw.id:''
+  if(!uid||raw.is_anonymous===true||raw.isAnonymous===true)return null
+  const name=raw.name||raw.nickname||raw.email||raw.phone_number||'WorkBuddy 用户'
+  return {uid,name:String(name).slice(0,80)}
+ }catch{return null}
+}
+function readCloudJson(req,limit=8192){
+ return new Promise(resolve=>{
+  let body=''
+  req.setEncoding('utf8')
+  req.on('data',part=>{if(body.length<=limit)body+=part})
+  req.on('end',()=>{try{resolve(JSON.parse(body||'{}'))}catch{resolve(null)}})
+  req.on('error',()=>resolve(null))
+ })
+}
+function handleCloud(req,r,p){
+ const q=p.indexOf('?'),pathname=q<0?p:p.slice(0,q),search=q<0?'':p.slice(q)
+ const json=(code,value,headers={})=>{r.writeHead(code,{'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store',...headers});r.end(JSON.stringify(value))}
+ const text=(code,value)=>{r.writeHead(code,{'Content-Type':'text/plain;charset=utf-8','Cache-Control':'no-store'});r.end(value)}
+ const served=()=>{
+  r.writeHead(200,{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",'X-Content-Type-Options':'nosniff'})
+  r.end(readFileSync('cloud.html'))
+ }
+ if(pathname==='/cloud-config.js'){
+  if(req.method!=='GET')return text(405,'Method Not Allowed'),true
+  r.writeHead(200,{'Content-Type':'text/javascript;charset=utf-8','Cache-Control':'no-store'})
+  r.end('globalThis.SYA_CLOUD_CONFIG = '+JSON.stringify({endpoint:cloudConfig.endpoint,oauthRelayBaseUrl:cloudConfig.oauthRelayBaseUrl,publishableKey:cloudConfig.publishableKey,appName:cloudConfig.appName})+';')
+  return true
+ }
+ if(pathname==='/cloud.js'){
+  if(req.method!=='GET')return text(405,'Method Not Allowed'),true
+  r.writeHead(200,{'Content-Type':'text/javascript;charset=utf-8','Cache-Control':'no-store'})
+  r.end(readFileSync('cloud.js'))
+  return true
+ }
+ if(pathname==='/cloud/status'){
+  const session=cloudSession(req),state=cloud.status()
+  return json(200,{loggedIn:!!session,connected:state.connected,device:state.device,pending:state.pending}),true
+ }
+ if(pathname==='/cloud/auth'||pathname==='/cloud/pair'||pathname==='/cloud/logout'){
+  if(req.method!=='POST'||!sameOrigin(req))return text(403,'Forbidden'),true
+  readCloudJson(req).then(async body=>{
+   if(!body)return json(400,{error:'请求格式错误'})
+   if(pathname==='/cloud/auth'){
+    const token=typeof body.token==='string'?body.token.trim():''
+    if(!token||token.length>4096)return json(400,{error:'缺少登录凭据'})
+    const user=await verifyCloudToken(token)
+    if(!user)return json(401,{error:'登录状态校验失败，请重新登录。'})
+    const id=randomBytes(24).toString('hex')
+    cloudSessions.set(id,{user,expires:Date.now()+7*86400000})
+    return json(200,{ok:true,user:{name:user.name}},{'Set-Cookie':cloudCookie(id)})
+   }
+   const session=cloudSession(req)
+   if(!session)return json(401,{error:'请先登录 WorkBuddy 账号'})
+   if(pathname==='/cloud/pair'){
+    const code=typeof body.code==='string'?body.code.trim():''
+    if(!/^\d{6}$/.test(code))return json(400,{error:'请输入 6 位数字配对码'})
+    if(!cloud.approve(code))return json(404,{error:'配对码不存在或已过期，请在本机重新运行连接器'})
+    return json(200,{ok:true})
+   }
+   cloudSessions.delete(session.id)
+   return json(200,{ok:true},{'Set-Cookie':cloudCookie('',true)})
+  }).catch(()=>{try{json(500,{error:'服务暂时不可用'})}catch{}})
+  return true
+ }
+ const session=cloudSession(req)
+ const callback=/(?:^|&)(?:code|error)=/.test(search.slice(1))
+ if(req.method==='GET'&&(pathname==='/login'||(pathname==='/'&&(callback||!session||!cloud.status().connected)))){
+  served()
+  return true
+ }
+ if(!session){
+  if(req.method==='GET'&&(pathname==='/'||pathname==='/index.html')){r.writeHead(302,{Location:'/login'+search});r.end();return true}
+  return text(401,'请先登录 WorkBuddy 账号'),true
+ }
+ if(!cloud.status().connected){
+  if(req.method==='GET'&&pathname==='/'){r.writeHead(303,{Location:'/login'+search});r.end();return true}
+  return text(503,'本机连接器尚未连接，请在本机运行 node connector.mjs'),true
+ }
+ cloud.proxy(req,r)
+ return true
+}
 function sameOrigin(req){
  if(req.headers.origin===url||(!openDeployment&&req.headers.origin==='http://localhost:'+port))return true
  if(!openDeployment)return !req.headers.origin
@@ -117,8 +223,9 @@ async function manhattan(){
  })().finally(()=>{refreshWeather=null})
  return refreshWeather
 }
-http.createServer((req,r)=>{
+const server=http.createServer((req,r)=>{
  const p=req.url
+ if(openDeployment&&handleCloud(req,r,p))return
  r.setHeader('Cache-Control','no-store')
  r.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; connect-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-src http://127.0.0.1:* http://localhost:*; frame-ancestors 'none'")
  function end(code,msg=''){r.writeHead(code);r.end(msg)}
@@ -291,7 +398,9 @@ http.createServer((req,r)=>{
    return id
   }).then(key=>end(200,key),e=>end(e.message==='刚刚已催办'?429:409,e.message))
  })
-}).listen(port,bind,()=>{
+})
+if(openDeployment)cloud.attach(server)
+server.listen(port,bind,()=>{
  console.log(url,cwd)
  if(!fixture&&process.platform==='win32'&&(process.argv.includes('--open')||process.argv.includes('--tray')||process.argv[1]?.endsWith('Office-Host.mjs'))&&!process.argv.includes('--no-tray'))desk.startTray()
  if(process.argv.includes('--open')){

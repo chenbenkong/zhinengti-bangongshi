@@ -101,6 +101,20 @@ node launch.mjs
 
 设置环境变量 `PORT` 时，服务自动监听 `0.0.0.0` 并接受同源反向代理请求；本地直接运行仍只监听 `127.0.0.1`。云端实例没有本机 Agent CLI，可作为 3D 办公室、工作台与界面演示访问。
 
+### 云端访问（WorkBuddy 账号登录与本机中转）
+
+在线入口：https://agent-office-3d-59118.app.workbuddy.host/?sharecode=PTNGCIMJN5
+
+云端只提供登录校验与 WebSocket 中转，智能体调用、项目文件和登录态仍在本机；浏览器首次访问需要 WorkBuddy 账号登录，并由本机连接器配对授权。
+
+1. 在本机启动办公室：在工程目录运行 `npm start`（默认 `http://127.0.0.1:4322`）。
+2. 另开一个终端启动连接器：`node connector.mjs`。默认连接上面的云端地址；也可传入其他云端地址，或用 `SYA_CLOUD_URL`、`SYA_LOCAL_URL` 覆盖。
+3. 打开云端链接，点击「使用 WorkBuddy 登录」完成账号授权。
+4. 连接器终端会显示 6 位配对码，在云端页面输入并点击「连接本机」。
+5. 配对成功后自动进入办公室。以后保持办公室与连接器运行即可；配对凭据保存在本机 `~/.slave-your-agents/cloud-connector.json`，云端服务重新发布后需要重新配对。
+
+云端模式由环境变量 `PORT` 自动启用；游戏墙依赖本机额外端口试玩的展示在云端不可用。
+
 ### 给安装 Agent 的提示词
 
 > 请把 https://github.com/chenbenkong/zhinengti-bangongshi 克隆到一个新的本地目录，先阅读 README.md 和 package.json。检查 Node.js 版本至少为 20，确认 npm 可用。在仓库中运行 node launch.mjs，保持服务运行并打开它打印的本机地址。若 4322 被占用，在当前进程设置 SYA_PORT 为一个空闲端口再启动。核对办公室能加载、Tab 工作台和 G 会议室可用，报告检测到的 Agent 和本机地址。首次用默认 studio，不覆盖已有项目、不读取或输出密钥、不自动派单，也不要修改已有 Agent 的权限或登录状态。

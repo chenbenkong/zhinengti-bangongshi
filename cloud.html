@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智能体办公室 · 云端连接</title>
+<style>
+:root{color-scheme:light;--ink:#17201d;--muted:#5f6d67;--paper:#f5f1e8;--card:#fffdf8;--line:#ded6c8;--accent:#c65a2e;--ok:#2f7a55;--bad:#b33a2b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 700px at 15% 0%,#f9e9d2 0,transparent 55%),radial-gradient(900px 600px at 100% 100%,#dfeae2 0,transparent 55%),var(--paper);display:flex;align-items:center;justify-content:center;padding:24px}
+main{width:min(560px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(34,28,18,.14);padding:30px 30px 26px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.mark{width:42px;height:42px;border-radius:12px;background:#1b2a24;display:grid;place-items:center;color:#ffd9a8}
+.mark svg{width:26px;height:26px}
+h1{font-size:24px;margin:0}
+.sub{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 20px}
+section{display:grid;gap:14px}
+[hidden]{display:none!important}
+button{font:inherit;border:0;border-radius:10px;padding:11px 16px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;transition:filter .15s}
+button:hover{filter:brightness(1.06)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}
+input{font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);letter-spacing:.35em;width:100%}
+input:focus{outline:2px solid #e8b99c;border-color:var(--accent)}
+.panel{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fbf7ef}
+.status{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.pill{font-size:12px;padding:4px 10px;border-radius:999px;background:#ece7dc;color:var(--muted);font-weight:700}
+.pill.ok{background:#e1f0e8;color:var(--ok)}
+.row{display:flex;gap:10px;align-items:center}
+.row input{flex:1}
+small{color:var(--muted);line-height:1.7;display:block}
+code{background:#f0eadf;border-radius:6px;padding:2px 6px;font-family:Consolas,monospace}
+.error{color:var(--bad);font-size:14px;min-height:20px;line-height:1.6}
+.ok{color:var(--ok)}
+footer{margin-top:20px;padding-top:14px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+</style>
+<main>
+ <div class="brand">
+  <div class="mark" aria-hidden="true"><svg viewBox="0 0 34 32"><path fill="currentColor" d="M1 29V14l7-3v18zm10 0V8l8-4v25zm11 0V13l7 3v13z"/><path fill="#eb965c" d="M22 3h7v7h-7z"/></svg></div>
+  <h1>智能体办公室</h1>
+ </div>
+ <p class="sub">登录 WorkBuddy 账号，连接你本机正在运行的办公室服务。智能体、项目文件和登录态始终留在你的电脑上。</p>
+
+ <section id="loginView" hidden>
+  <button id="wbLogin" type="button" disabled>使用 WorkBuddy 登录</button>
+  <small>登录只用于确认访问者身份。登录后在本机运行 <code>node connector.mjs</code>，再把终端显示的 6 位配对码填到页面里即可使用本机办公室。</small>
+ </section>
+
+ <section id="connectView" hidden>
+  <div class="panel">
+   <div class="status"><span>已登录：<strong id="userName">账号</strong></span><span class="pill" id="loginPill">账号已登录</span></div>
+  </div>
+  <div class="panel">
+   <div class="status"><span>本机连接器</span><span class="pill" id="connPill">尚未连接</span></div>
+   <small id="connHint">请在你本机的工程目录运行 <code>node connector.mjs</code>，终端会显示 6 位配对码。</small>
+  </div>
+  <div id="pairBox">
+   <div class="row"><input id="pairCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位配对码" aria-label="6 位配对码"><button id="pairBtn" type="button">连接本机</button></div>
+  </div>
+  <button id="enterBtn" type="button" hidden>进入办公室</button>
+  <div class="error" id="message" role="status"></div>
+ </section>
+
+ <div class="error" id="loginMessage" role="alert"></div>
+ <footer><span>账号登录由 WorkBuddy 云服务提供</span><button id="logoutBtn" class="ghost" type="button" hidden>退出登录</button></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script src="/cloud.js"></script>
+</html>
