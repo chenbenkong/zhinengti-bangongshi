@@ -17,10 +17,11 @@ import {resolve,isAbsolute} from 'node:path'
 import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const port=Number(process.env.SYA_PORT||process.env.PORT||4322), host='127.0.0.1:'+port, url='http://'+host
+const localHosts=new Set([host,'localhost:'+port])
 const openDeployment=!!process.env.PORT&&!process.env.SYA_PORT
 const bind=process.env.SYA_HOST||(openDeployment?'0.0.0.0':'127.0.0.1')
 function sameOrigin(req){
- if(req.headers.origin===url)return true
+ if(req.headers.origin===url||(!openDeployment&&req.headers.origin==='http://localhost:'+port))return true
  if(!openDeployment)return !req.headers.origin
  if(req.headers['sec-fetch-site']==='same-origin')return true
  if(!req.headers.origin)return true
@@ -121,7 +122,7 @@ http.createServer((req,r)=>{
  r.setHeader('Cache-Control','no-store')
  r.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; connect-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-src http://127.0.0.1:* http://localhost:*; frame-ancestors 'none'")
  function end(code,msg=''){r.writeHead(code);r.end(msg)}
- if((!openDeployment&&req.headers.host!==host)||req.headers['sec-fetch-site']==='cross-site'||!sameOrigin(req))return end(403)
+ if((!openDeployment&&!localHosts.has((req.headers.host||'').toLowerCase()))||req.headers['sec-fetch-site']==='cross-site'||!sameOrigin(req))return end(403)
  if(p.startsWith('/tray/'))return desk.trayAction(req,end).catch(()=>end(503))
  if(p==='/window'&&req.method==='GET'&&req.headers['sec-fetch-site']==='same-origin')return desk.watch(r)
  function report(){
