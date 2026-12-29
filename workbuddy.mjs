@@ -63,6 +63,8 @@ function childEnv(){
  if(apiKey)env.CODEBUDDY_API_KEY=apiKey
  const authToken=process.env.CODEBUDDY_AUTH_TOKEN?.trim()
  if(authToken)env.CODEBUDDY_AUTH_TOKEN=authToken
+ const envName=process.env.CODEBUDDY_INTERNET_ENVIRONMENT?.trim()
+ if(envName)env.CODEBUDDY_INTERNET_ENVIRONMENT=envName
  return env
 }
 function summary(stderr){
