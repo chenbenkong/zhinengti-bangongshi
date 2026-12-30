@@ -111,7 +111,7 @@
 <div id="confirmed" hidden></div><div id="reticle"  hidden></div><aside hidden aria-label="工作会话">
 <div class="boardTop">
 <svg class="brand" aria-hidden="true"><use href="#brand"/></svg><h2>工作台</h2><small id="taskCount" aria-live="polite"></small>
-<button id="boardProjects"><svg class="ico" aria-hidden="true"><use href="#i-board"/></svg>任务看板</button><button id="openOps">审批与异常</button>
+<button id="boardProjects"><svg class="ico" aria-hidden="true"><use href="#i-board"/></svg>任务看板</button><button id="openAccount"><svg class="ico" aria-hidden="true"><use href="#i-keys"/></svg>WorkBuddy 账号</button><button id="openOps">审批与异常</button>
 <details id="deskMore" class="pop"><summary>更多操作 <span aria-hidden="true">⌄</span></summary>
 <div class="boardMenu">
 <button id="openPeople">招聘与考核</button>
@@ -242,8 +242,8 @@
 <button id="confirmNative" hidden>确认启动</button>
 </dialog>
 <dialog id="playback" aria-label="本机试玩"><div class="bar"><strong id="playTitle"></strong><small id="playHint">若项目禁止嵌入，请在新标签页打开</small><button id="reloadBuild">重新加载</button><button id="separateBuild">新标签页打开</button><button id="exitBuild">返回办公室</button></div><iframe title="项目试玩" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer"></iframe></dialog>
-<dialog id="welcome" class="studioDialog" aria-labelledby="welcomeTitle">
-<div class="studioBar"><svg class="brand" aria-hidden="true"><use href="#brand"/></svg><strong>智能体办公室</strong><button id="exitWelcome" aria-label="关闭引导">×</button></div>
+<dialog id="accountDialog" class="studioDialog" aria-labelledby="accountTitle"><div class="studioBar"><svg class="brand" aria-hidden="true"><use href="#brand"/></svg><strong id="accountTitle">WorkBuddy 账号</strong><button id="accountClose" aria-label="关闭账号">×</button></div><section><div class="wbAccount" data-wb-account></div></section></dialog>
+<dialog id="welcome" class="studioDialog" aria-labelledby="welcomeTitle"><div class="studioBar"><svg class="brand" aria-hidden="true"><use href="#brand"/></svg><strong>智能体办公室</strong><button id="exitWelcome" aria-label="关闭引导">×</button></div>
 <section>
 <div class="welcomeArt" aria-hidden="true"><svg viewBox="0 0 480 100"><circle cx="307" cy="43" r="30" fill="#f2c099"/><use href="#city"/></svg></div>
 <h2 id="welcomeTitle">欢迎来到办公室</h2>
@@ -252,6 +252,7 @@
 <button id="enterOffice"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg><b>进入 3D 办公室</b><span>WASD 移动 · E 互动 · Tab 工作台</span><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button>
 <button id="goBoard"><svg class="ico" aria-hidden="true"><use href="#i-seat"/></svg><b>打开工作台</b><span>派发任务、查看进度、处理审批</span><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button>
 </div>
+<div class="wbAccount" data-wb-account></div>
 <details id="connectDetails"><summary><span id="systemCheck" role="status">正在检查本机服务…</span><span>接入详情</span></summary>
 <div class="linkTitle"><strong>本地工具</strong><button id="recheck">重新检测</button></div>
 <div id="availableTools"></div>

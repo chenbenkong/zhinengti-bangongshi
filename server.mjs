@@ -18,6 +18,7 @@ import {fileURLToPath} from 'node:url'
 import {randomBytes} from 'node:crypto'
 import cloudConfig from './cloud-config.mjs'
 import {relayHub} from './relay.mjs'
+import {accountInfo,loginInfo,startLogin,cancelLogin} from './workbuddy-login.mjs'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const port=Number(process.env.SYA_PORT||process.env.PORT||4322), host='127.0.0.1:'+port, url='http://'+host
 const localHosts=new Set([host,'localhost:'+port])
@@ -146,6 +147,7 @@ files['/manage']=files['/park']='manage.html'
 files['/qr.js']='node_modules/qrcode-generator/dist/qrcode.mjs'
 files['/performance.js']='performance.js'
 files['/welcome.js']='welcome.js'
+files['/account.js']='account.js'
 files['/wardrobe.js']='wardrobe.js'
 for(const f of ['driver.glb', 'driver.jpg', 'driverBrow.jpg', 'driverEye.jpg', 'driverHair.jpg', 'driverIris.jpg', 'driverNormal.jpg', 'office-wardrobe.bin', 'office-people.bin'])files['/assets/'+f]='assets/'+f
 for(const file of ['personnel.js','company.js','director.js','premises.js','immersion.js'])files['/'+file]=file
@@ -245,6 +247,11 @@ const server=http.createServer((req,r)=>{
   if(p==='/diagnostics'){
    if(req.headers['sec-fetch-site']!=='same-origin')return end(403)
    return report()
+  }
+  if(p==='/workbuddy/account'){
+   if(req.headers['sec-fetch-site']!=='same-origin')return end(403)
+   r.setHeader('Content-Type','application/json;charset=utf-8')
+   return end(200,JSON.stringify({account:accountInfo(),login:loginInfo()}))
   }
   // Optional user-owned suit, kept out of the public asset bundle.
   if(p==='/assets/operator.glb'){
@@ -357,6 +364,11 @@ const server=http.createServer((req,r)=>{
     for(const client of clients)write(client,{providers:available})
    }
    return report()
+  }
+  if(p==='/workbuddy/login'||p==='/workbuddy/login/cancel'){
+   r.setHeader('Content-Type','application/json;charset=utf-8')
+   if(p.endsWith('/cancel'))return cancelLogin().then(cancelled=>end(200,JSON.stringify({cancelled,login:loginInfo()})))
+   return startLogin().then(info=>end(200,JSON.stringify(info)),e=>end(409,JSON.stringify({error:e.message})))
   }
   if(p==='/media'){
    r.setHeader('Content-Type','application/json;charset=utf-8')

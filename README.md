@@ -326,7 +326,16 @@ Claude 通过 `claude agents --json --all` 识别有唯一后台 ID 和会话 UU
 | Antigravity | 安装并登录 [agy CLI](https://antigravity.google/docs/cli/headless/) | 独立 agy 进程，按 conversation_id 续接，中断、排队追加 |
 | DS · DeepSeek | 在启动进程中设置 [DEEPSEEK_API_KEY](https://api-docs.deepseek.com/) | 每条会话独立保留近期上下文，支持中断与排队追加。只发送会话文本，无项目文件工具。可用 DEEPSEEK_MODEL 指定账户可用的模型 |
 | DSH · DeepSeek Harness | 安装 DeepSeek Harness 桌面端（自带 `dsh` CLI），并在启动环境、项目 `.env` 或 `$DSH_HOME/.env` 中配置模型 API Key（如 `DEEPSEEK_API_KEY`） | 通过 `dsh headless --json` 独立会话，派单、追加、中断、继续。headless 不读取桌面端保存的登录凭据，也没有实时审批通道；需要人工审批的工具调用会被拒绝 |
-| WorkBuddy | 安装并登录 WorkBuddy 桌面端（使用其随附的 `codebuddy` CLI） | 通过 `codebuddy -p --output-format json` 独立会话，派单、追加、中断、继续。沿用本机 WorkBuddy 的登录与工具权限设置，不提供逐次审批 |
+| WorkBuddy | 安装 WorkBuddy 桌面端；在办公室界面里用独立的 WorkBuddy 账号登录（见下方「界面内登录账号」） | 通过 `codebuddy -p --output-format json` 独立会话，派单、追加、中断、继续 |
+
+### 界面内登录 WorkBuddy 账号
+
+在办公室欢迎页或工作台顶部的「WorkBuddy 账号」里，可以直接发起账号登录并查看当前账号信息（昵称、账号、令牌有效期）。
+
+- 点击「登录 WorkBuddy 账号」后，服务会用独立的临时浏览器配置打开授权页；在该窗口登录要接入办公室的账号即可。建议使用与桌面端不同的 WorkBuddy 账号，避免把桌面端顶下线。
+- 登录成功后授权窗口会自动关闭，凭证保存在项目旁的 `codebuddy-cli/wb-auth.info`，与桌面端登录态互相隔离；令牌只在临近过期时自动续期。
+- 若授权窗口没有弹出，可点击卡片里的「打开授权页面」链接手动打开。取消登录会立即关闭授权窗口。
+- 登录与账号信息接口：`GET /workbuddy/account`、`POST /workbuddy/login`、`POST /workbuddy/login/cancel`，仅本机同源请求可用。
 
 如果 CLI 在第一次回复前被中断，可能没有可续接的原生会话。Antigravity 缺失会话 ID 或 Codex 进程断开时，使用当前会话的近期记录重新建立上下文。
 

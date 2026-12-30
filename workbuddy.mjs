@@ -61,7 +61,11 @@ async function doRefresh(authFile){
  let state
  try{state=JSON.parse(readFileSync(authFile,'utf8'))}catch{throw Error('WorkBuddy 独立账号凭证文件读取失败，请重新授权')}
  const auth=state.auth||{}
- if(auth.accessToken&&Date.now()-(auth.lastRefreshTime||0)<15000)return
+ if(!auth.accessToken)throw Error('WorkBuddy 独立账号缺少访问令牌，请重新授权')
+ // Access tokens are long-lived; only renew shortly before they expire. Refreshing
+ // on every task rotates the refresh token too often and can revoke the session.
+ const expiresAt=Number(auth.expiresAt)||0
+ if(expiresAt-Date.now()>24*3600*1000)return
  if(!auth.refreshToken)throw Error('WorkBuddy 独立账号缺少刷新令牌，请重新授权')
  let data
  try{

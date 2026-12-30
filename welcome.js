@@ -1,3 +1,4 @@
+import './account.js'
 const $=id=>document.getElementById(id)
 const dialog=$('welcome'),summary=$('systemCheck')
 let data,office,failed=false
