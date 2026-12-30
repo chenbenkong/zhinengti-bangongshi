@@ -30,17 +30,16 @@ export function office(projects,available,emit,hooks={}){
  }
  function expose({project,revision,image,source}){return {project,revision,image,source}}
  function create(projectKey,provider,text,hire={}){
-  const {name='',model='',permission=''}=hire
+  const {name='',model=''}=hire
   if(typeof name!=='string'||name.length>16||/[\x00-\x1f]/.test(name))throw Error('姓名最多 16 个字符')
-  if(typeof model!=='string'||model&&(!['Codex','WorkBuddy'].includes(provider)||!/^[\w.-]{1,64}$/.test(model)))throw Error('模型名称无效')
-  if(typeof permission!=='string'||permission&&!['acceptEdits','bypassPermissions','default','plan','dontAsk','auto'].includes(permission))throw Error('权限模式无效')
+  if(typeof model!=='string'||model&&(provider!=='Codex'||!/^[\w.-]{1,64}$/.test(model)))throw Error('模型名称无效')
   if(typeof text!=='string'||!text.trim())throw Error('请填写首份任务')
   text=text.trim()
   const ws=workspaces.get(projectKey)
   if(!ws||!Object.hasOwn(available,provider)||!available[provider])throw Error('项目或 Agent 不可用')
   if(tasks.size>=60)throw Error('会话已满，请先关闭已结束的会话')
   const {project}=ws,cwd=project.cwd,id=randomUUID()
-  const state={id,provider,tempJob:hire.tempJob,hireName:name.trim(),hiredAt:Date.now(),metrics:{done:0,failed:0,stopped:0,rework:0},model:model||(provider==='DeepSeek'?process.env.DEEPSEEK_MODEL||'deepseek-v4-flash':provider),permission:permission||(provider==='WorkBuddy'?'acceptEdits':''),
+  const state={id,provider,tempJob:hire.tempJob,hireName:name.trim(),hiredAt:Date.now(),metrics:{done:0,failed:0,stopped:0,rework:0},model:model||(provider==='DeepSeek'?process.env.DEEPSEEK_MODEL||'deepseek-v4-flash':provider),
    number:++serial,project,round:0,log:'',messages:[],title:text.split(/\r?\n/)[0].slice(0,64),queued:0}
   let cli,acp,rpc,thread,turn,previousTurn,ctrl,running=false,disposed=false,lastRecall=0,stopTimer
   const queue=[],history=[]
@@ -239,7 +238,7 @@ export function office(projects,available,emit,hooks={}){
    }
    ctrl=new AbortController()
    const signal=ctrl.signal
-   const context=(isACP(provider)&&(!acp||acp.dead)||(provider==='Antigravity'||provider==='DSH')&&!conversation||(provider==='Claude'||provider==='WorkBuddy')&&!started)&&history.length?
+   const context=(isACP(provider)&&(!acp||acp.dead)||(provider==='Antigravity'||provider==='DSH')&&!conversation||provider==='Claude'&&!started)&&history.length?
     '本会话近期记录\n'+history.map(h=>h.role+' '+h.content).join('\n').slice(-11000)+'\n最新任务\n':''
    const append=part=>{
     if(!running||signal.aborted||state.round!==round)return
@@ -254,7 +253,7 @@ export function office(projects,available,emit,hooks={}){
      const value=counters(u,price)
      if(valid()&&value){state.usage=combine(state.usage,value);publish()}
     }
-    if(!isACP(provider))return dispatch(provider,context+text,cwd,signal,append,{session:id,resume:started,history,conversation,usage,model:state.model,permission:state.permission,process:child=>{cli=child}})
+    if(!isACP(provider))return dispatch(provider,context+text,cwd,signal,append,{session:id,resume:started,history,conversation,usage,model:state.model,process:child=>{cli=child}})
     if(!acp||acp.dead)acp=acpSession(provider,cwd)
     return acp.prompt(context+text,signal,append,stage=>{if(valid())setStage(stage)},
      (source,info,resolve)=>valid()?review.put(source,info,resolve):resolve(false))

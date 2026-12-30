@@ -1,7 +1,7 @@
 {
   "name": "slave-your-agents",
   "version": "1.3.0",
-  "description": "在本机 3D 办公室或轻量管理面板中管理 Codex、Claude Code、DeepSeek Harness（DSH）、WorkBuddy、Antigravity 与 DeepSeek 会话；分派任务、审查代码，并试玩智能体制作的网页与 Windows 游戏。",
+  "description": "在本机 3D 办公室或轻量管理面板中管理 Codex、Claude Code、DeepSeek Harness（DSH）、Antigravity 与 DeepSeek 会话；分派任务、审查代码，并试玩智能体制作的网页与 Windows 游戏。",
   "scripts": {
     "start": "node server.mjs",
     "setup": "node launch.mjs",

@@ -1,8 +1,8 @@
 # 智能体办公室
 
-> 中文版：在原有功能上新增 DeepSeek Harness（DSH）与 WorkBuddy 支持；界面、文档与项目名称使用中文；GitHub 仓库标识受平台限制使用拼音 zhinengti-bangongshi。
+> 中文版：在原有功能上新增 DeepSeek Harness（DSH）支持；界面、文档与项目名称使用中文；GitHub 仓库标识受平台限制使用拼音 zhinengti-bangongshi。
 
-**让本机的 Agent 坐进一间 3D 办公室。** 按 **Tab** 给 Codex、Claude Code、DeepSeek Harness（DSH）、WorkBuddy、Antigravity 和 DeepSeek 派活，走到工位看进度、审代码。等游戏做好，走到中庭按 **E** 就能玩。想省资源，可以关掉 3D，只用管理面板。
+**让本机的 Agent 坐进一间 3D 办公室。** 按 **Tab** 给 Codex、Claude Code、DeepSeek Harness（DSH）、Antigravity 和 DeepSeek 派活，走到工位看进度、审代码。等游戏做好，走到中庭按 **E** 就能玩。想省资源，可以关掉 3D，只用管理面板。
 
 [下载 v1.3.0 · Windows / macOS](https://github.com/JimmyLu69/slave-your-agents/releases/tag/v1.3.0) · [交给 Agent 一键部署](#给安装-agent-的提示词) · [发布游戏到墙上](#让-agent-发布-windows-游戏)
 
@@ -26,7 +26,7 @@
 
 *截图使用演示会话。实际启动时没有接入会话，办公室就会空着。*
 
-支持 Codex、Claude Code、Antigravity、DeepSeek、DeepSeek Harness（DSH）和 WorkBuddy。可以并行派单，按会话追加指令、中断或继续。已有会话能否控制取决于[原客户端提供的权限](#自动发现与控制权限)。
+支持 Codex、Claude Code、Antigravity、DeepSeek、DeepSeek Harness（DSH）。可以并行派单，按会话追加指令、中断或继续。已有会话能否控制取决于[原客户端提供的权限](#自动发现与控制权限)。
 
 > **首次体验请留意**　命中员工会向符合条件的真实会话发送「继续干活」，可能消耗额度或修改文件。只想逛办公室时，启动前设置 `SYA_ACTIVITY=off`，并且不要新建任务。
 
@@ -100,20 +100,6 @@ node launch.mjs
 ### 云平台部署
 
 设置环境变量 `PORT` 时，服务自动监听 `0.0.0.0` 并接受同源反向代理请求；本地直接运行仍只监听 `127.0.0.1`。云端实例没有本机 Agent CLI，可作为 3D 办公室、工作台与界面演示访问。
-
-### 云端访问（WorkBuddy 账号登录与本机中转）
-
-在线入口：https://agent-office-3d-59118.app.workbuddy.host/?sharecode=PTNGCIMJN5
-
-云端只提供登录校验与 WebSocket 中转，智能体调用、项目文件和登录态仍在本机；浏览器首次访问需要 WorkBuddy 账号登录，并由本机连接器配对授权。
-
-1. 在本机启动办公室：在工程目录运行 `npm start`（默认 `http://127.0.0.1:4322`）。
-2. 另开一个终端启动连接器：`node connector.mjs`。默认连接上面的云端地址；也可传入其他云端地址，或用 `SYA_CLOUD_URL`、`SYA_LOCAL_URL` 覆盖。
-3. 打开云端链接，点击「使用 WorkBuddy 登录」完成账号授权。
-4. 连接器终端会显示 6 位配对码，在云端页面输入并点击「连接本机」。
-5. 配对成功后自动进入办公室。以后保持办公室与连接器运行即可；配对凭据保存在本机 `~/.slave-your-agents/cloud-connector.json`，云端服务重新发布后需要重新配对。
-
-云端模式由环境变量 `PORT` 自动启用；游戏墙依赖本机额外端口试玩的展示在云端不可用。
 
 ### 给安装 Agent 的提示词
 
@@ -227,7 +213,7 @@ node launch.mjs --project="/path/to/game" --project="/path/to/site"
 | 后台 | Claude Code 后台任务。使用原后台 ID 停止，再通过原会话 UUID 接续。运行中选择「中断并追加」会先停止原进程 |
 | 只读 | 原程序只公开了活动信息，或者当前 CLI 不支持所需操作。不会向不明终端输入内容，也不会按进程名终止程序 |
 
-同项目多个会话通过短标识区分。每次发送前重新核对目标。刷新遇到轮次变化时会保留草稿，请核对后再发。列表使用短标识，不公开控制凭据。仅点击「打开原会话」时，浏览器收到带目标线程 ID 的 `codex://threads/` 链接。完整历史请在原客户端查看。设置 `SYA_ACTIVITY=off` 可关闭外部发现和控制。DSH 与 WorkBuddy 当前只支持办公室派发的新会话，不发现或接管它们桌面端已有的会话。
+同项目多个会话通过短标识区分。每次发送前重新核对目标。刷新遇到轮次变化时会保留草稿，请核对后再发。列表使用短标识，不公开控制凭据。仅点击「打开原会话」时，浏览器收到带目标线程 ID 的 `codex://threads/` 链接。完整历史请在原客户端查看。设置 `SYA_ACTIVITY=off` 可关闭外部发现和控制。DSH 当前只支持办公室派发的新会话，不发现或接管它桌面端已有的会话。
 
 #### Codex
 
@@ -326,27 +312,10 @@ Claude 通过 `claude agents --json --all` 识别有唯一后台 ID 和会话 UU
 | Antigravity | 安装并登录 [agy CLI](https://antigravity.google/docs/cli/headless/) | 独立 agy 进程，按 conversation_id 续接，中断、排队追加 |
 | DS · DeepSeek | 在启动进程中设置 [DEEPSEEK_API_KEY](https://api-docs.deepseek.com/) | 每条会话独立保留近期上下文，支持中断与排队追加。只发送会话文本，无项目文件工具。可用 DEEPSEEK_MODEL 指定账户可用的模型 |
 | DSH · DeepSeek Harness | 安装 DeepSeek Harness 桌面端（自带 `dsh` CLI），并在启动环境、项目 `.env` 或 `$DSH_HOME/.env` 中配置模型 API Key（如 `DEEPSEEK_API_KEY`） | 通过 `dsh headless --json` 独立会话，派单、追加、中断、继续。headless 不读取桌面端保存的登录凭据，也没有实时审批通道；需要人工审批的工具调用会被拒绝 |
-| WorkBuddy | 安装 WorkBuddy 桌面端；在办公室界面里用独立的 WorkBuddy 账号登录（见下方「界面内登录账号」） | 通过 `codebuddy -p --output-format json` 独立会话，派单、追加、中断、继续 |
-
-### 界面内登录 WorkBuddy 账号
-
-在办公室欢迎页或工作台顶部的「WorkBuddy 账号」里，可以直接发起账号登录并查看当前账号信息（昵称、账号、令牌有效期）。
-
-- 点击「登录 WorkBuddy 账号」后，服务会用独立的临时浏览器配置打开授权页；在该窗口登录要接入办公室的账号即可。建议使用与桌面端不同的 WorkBuddy 账号，避免把桌面端顶下线。
-- 登录成功后授权窗口会自动关闭，凭证保存在项目旁的 `codebuddy-cli/wb-auth.info`，与桌面端登录态互相隔离；令牌只在临近过期时自动续期。
-- 若授权窗口没有弹出，可点击卡片里的「打开授权页面」链接手动打开。取消登录会立即关闭授权窗口。
-- 登录与账号信息接口：`GET /workbuddy/account`、`POST /workbuddy/login`、`POST /workbuddy/login/cancel`，仅本机同源请求可用。
-
-**模型、权限与积分说明**
-
-- 模型下拉：读取客户端同步的国内站服务端模型配置（不含 GPT/Gemini 等国际版模型），也可以在「自动（默认模型）」里使用账号默认模型。
-- 权限下拉（WorkBuddy）：`acceptEdits` 自动创建/修改文件（默认）、`bypassPermissions` 完全放行、`default` 默认权限、`plan` 仅规划。非交互模式下 `default` 会拒绝需要审批的写文件/执行命令请求。
-- 积分：账号卡片显示剩余/总额/已用积分，服务端启动与每小时自动执行每日签到领取积分；每个会话任务显示累计消耗积分（来自客户端会话记录）。
-- 注意：WorkBuddy 官方风控可能对外部调用判定 `11140（账号存在异常行为，已被限制使用）` 并吊销会话。出现该限制时需在 WorkBuddy 客户端「提交反馈/申诉」或等待官方解除，解除前避免反复重试。
 
 如果 CLI 在第一次回复前被中断，可能没有可续接的原生会话。Antigravity 缺失会话 ID 或 Codex 进程断开时，使用当前会话的近期记录重新建立上下文。
 
-无需配置 Agent 也可在空办公室漫游和预览游戏。检测到 CLI 只代表可找到可执行文件，不验证账号、额度或工具写入权限。支持在 PATH 或 ~/.local/bin 中发现工具。可用 SYA_CODEX_BIN、SYA_CLAUDE_BIN、SYA_AGY_BIN、SYA_DSH_BIN、SYA_WORKBUDDY_BIN 指定原生可执行文件的绝对路径。DSH 会自动查找 PATH 中的 `dsh` 或 Windows 下安装的 DeepSeek Harness；WorkBuddy 会从自身环境与常见安装目录查找随附的 `codebuddy` CLI。Windows 使用 .exe，不执行 .cmd 和 PowerShell 包装脚本。调整后重启服务。
+无需配置 Agent 也可在空办公室漫游和预览游戏。检测到 CLI 只代表可找到可执行文件，不验证账号、额度或工具写入权限。支持在 PATH 或 ~/.local/bin 中发现工具。可用 SYA_CODEX_BIN、SYA_CLAUDE_BIN、SYA_AGY_BIN、SYA_DSH_BIN 指定原生可执行文件的绝对路径。DSH 会自动查找 PATH 中的 `dsh` 或 Windows 下安装的 DeepSeek Harness；Windows 使用 .exe，不执行 .cmd 和 PowerShell 包装脚本。调整后重启服务。
 
 ## 操作
 

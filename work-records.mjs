@@ -1,20 +1,18 @@
 import {randomUUID} from 'node:crypto'
 
 const count=n=>Number.isSafeInteger(n)&&n>=0?n:undefined
-const amount=n=>Number.isFinite(Number(n))&&Number(n)>=0?Number(n):undefined
 // An absent counter, especially price, is never treated as a reported zero.
 export function counters(data,usd){
  const input=count(data?.inputTokens??data?.input_tokens??data?.prompt_tokens)
  const output=count(data?.outputTokens??data?.output_tokens??data?.completion_tokens)
  const total=count(data?.totalTokens??data?.total_tokens)??count(input+output)
  const cost=Number.isFinite(usd)&&usd>=0?usd:undefined
- const credit=amount(data?.credit??data?.credits)
- if(total==null&&input==null&&output==null&&cost==null&&credit==null)return
- return {input,output,total,cost,credit}
+ if(total==null&&input==null&&output==null&&cost==null)return
+ return {input,output,total,cost}
 }
 export function combine(a,b){
  const result={}
- for(const k of ['input','output','total','cost','credit']){
+ for(const k of ['input','output','total','cost']){
   if(a?.[k]!=null||b?.[k]!=null)result[k]=(a?.[k]??0)+(b?.[k]??0)
  }
  return result

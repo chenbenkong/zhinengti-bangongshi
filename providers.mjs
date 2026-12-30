@@ -3,7 +3,6 @@ import {join,isAbsolute} from 'node:path'
 import {spawn} from 'node:child_process'
 import {installed,searchDirs,acpNames,acpLabel} from './acp.mjs'
 import {resolveDsh,runDsh} from './dsh.mjs'
-import {resolveWorkbuddy,runWorkbuddy} from './workbuddy.mjs'
 
 const names={Codex:'codex',Claude:'claude',Antigravity:'agy'}
 export function resolveBinary(provider){
@@ -19,10 +18,10 @@ export function resolveBinary(provider){
  }
 }
 export function detect(){
- return {...Object.fromEntries(Object.keys(names).map(k=>[k,!!resolveBinary(k)])),DSH:!!resolveDsh(),DeepSeek:!!process.env.DEEPSEEK_API_KEY?.trim(),WorkBuddy:!!resolveWorkbuddy(),...installed()}
+ return {...Object.fromEntries(Object.keys(names).map(k=>[k,!!resolveBinary(k)])),DSH:!!resolveDsh(),DeepSeek:!!process.env.DEEPSEEK_API_KEY?.trim(),...installed()}
 }
 export function diagnostics(available){
- const labels={...names,'DSH':'dsh headless',DeepSeek:'DEEPSEEK_API_KEY',WorkBuddy:'codebuddy -p',...Object.fromEntries(acpNames.map(k=>[k,acpLabel(k)]))}
+ const labels={...names,'DSH':'dsh headless',DeepSeek:'DEEPSEEK_API_KEY',...Object.fromEntries(acpNames.map(k=>[k,acpLabel(k)]))}
  return Object.entries(labels).map(([name,command])=>{
   const variable=name==='DeepSeek'?'DEEPSEEK_API_KEY':name==='DSH'?'SYA_DSH_BIN':'SYA_'+(names[name]||name).toUpperCase()+'_BIN'
   const configured=!!process.env[variable]?.trim()
@@ -34,9 +33,6 @@ export const codexBin=()=>resolveBinary('Codex')||'codex'
 export async function dispatch(provider,prompt,cwd,signal,append,options={}){
  if(provider==='DSH'){
  return runDsh({prompt,cwd,signal,onText:append,onUsage:usage=>options.usage?.(usage),onChild:options.process,sessionId:options.conversation})
- }
- if(provider==='WorkBuddy'){
- return runWorkbuddy({prompt,cwd,signal,onText:append,onUsage:(usage,price)=>options.usage?.(usage,price),onChild:options.process,session:options.session,resume:options.resume,model:options.model,permission:options.permission})
  }
  if(provider==='DeepSeek'){
  const key=process.env.DEEPSEEK_API_KEY?.trim()
