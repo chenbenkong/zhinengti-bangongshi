@@ -958,10 +958,13 @@ aside:not([hidden]){border-radius:15px}
 .wbAccMain{flex:1;min-width:220px;display:flex;flex-direction:column;gap:3px}
 .wbAccMain strong{font:650 15px/1.5 var(--sans);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .wbAccMain small{display:block;font:500 12px/1.65 var(--sans);color:var(--muted);letter-spacing:0}
+.wbAccBadgeErr{background:#fde3de;color:#a33a2a}
 .wbAccBadge{font:600 11px/1.4 var(--sans);padding:1px 7px;border-radius:99px;background:#e3efe8;color:#2f6148}
 .wbAccActions{display:flex;gap:8px;flex-wrap:wrap}
 .wbAccLink{color:var(--pine,#376652);text-decoration:underline}
 .wbAccErr{color:var(--amber,#a2541a)}
+.wbAccCredit{color:var(--ink)!important;font-size:13px!important}
+.wbAccCredit b{color:var(--pine,#376652);font-size:15px}
 #accountDialog{width:min(560px,94vw);height:fit-content;max-height:88dvh}
 #accountDialog section{padding:18px 22px}
 #accountDialog .wbAccount{margin:0;border:0;padding:0}

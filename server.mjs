@@ -19,6 +19,8 @@ import {randomBytes} from 'node:crypto'
 import cloudConfig from './cloud-config.mjs'
 import {relayHub} from './relay.mjs'
 import {accountInfo,loginInfo,startLogin,cancelLogin} from './workbuddy-login.mjs'
+import {billingInfo,checkinInfo,ensureCheckin,invalidateBilling} from './workbuddy-billing.mjs'
+import {workbuddyModels} from './workbuddy.mjs'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const port=Number(process.env.SYA_PORT||process.env.PORT||4322), host='127.0.0.1:'+port, url='http://'+host
 const localHosts=new Set([host,'localhost:'+port])
@@ -251,7 +253,18 @@ const server=http.createServer((req,r)=>{
   if(p==='/workbuddy/account'){
    if(req.headers['sec-fetch-site']!=='same-origin')return end(403)
    r.setHeader('Content-Type','application/json;charset=utf-8')
-   return end(200,JSON.stringify({account:accountInfo(),login:loginInfo()}))
+   const account=accountInfo()
+   if(!account.loggedIn)return end(200,JSON.stringify({account,login:loginInfo(),billing:{available:false,reason:'尚未登录 WorkBuddy 账号'},checkin:{status:'not-logged-in'}}))
+   return Promise.all([billingInfo().catch(()=>({available:false})),ensureCheckin().catch(()=>({status:'error'}))])
+    .then(([billing,checkin])=>{
+     if(billing&&billing.code===401)account.sessionExpired=true;
+     return end(200,JSON.stringify({account,login:loginInfo(),billing:account.sessionExpired?{available:false}:billing,checkin}))
+    })
+  }
+  if(p==='/workbuddy/models'){
+   if(req.headers['sec-fetch-site']!=='same-origin')return end(403)
+   r.setHeader('Content-Type','application/json;charset=utf-8')
+   return end(200,JSON.stringify({models:workbuddyModels()}))
   }
   // Optional user-owned suit, kept out of the public asset bundle.
   if(p==='/assets/operator.glb'){
@@ -390,8 +403,8 @@ const server=http.createServer((req,r)=>{
    }
    if(fields.length!==4)throw Error('请指定会话和轮次')
    if(action==='hire'){
-    const {name,model,task}=JSON.parse(body)
-    return manager.create(id,arg,task,{name,model})
+    const {name,model,permission,task}=JSON.parse(body)
+    return manager.create(id,arg,task,{name,model,permission})
    }
    if(action==='dismiss'||action==='rework'){
     if(!manager.has(id))throw Error('只能操作办公室创建的会话')
@@ -400,7 +413,9 @@ const server=http.createServer((req,r)=>{
    }
    if(action==='run'){
     if(!body.trim())throw Error('请填写任务')
-    return manager.create(id,arg,body.trim())
+    const model=String(req.headers['x-sya-model']||'').trim()
+    const permission=String(req.headers['x-sya-permission']||'').trim()
+    return manager.create(id,arg,body.trim(),{...(model?{model}:{}),...(permission?{permission}:{})})
    }
    if(action==='open'&&!manager.has(id))return live.control(id,action,'',arg)
    if(action==='decision'&&!manager.has(id))throw Error('请在原客户端审批')
@@ -414,6 +429,11 @@ const server=http.createServer((req,r)=>{
 if(openDeployment)cloud.attach(server)
 server.listen(port,bind,()=>{
  console.log(url,cwd)
+ if(!fixture){
+  ensureCheckin().catch(()=>{})
+  setInterval(()=>{ensureCheckin().catch(()=>{})},60*60*1000).unref()
+  setInterval(()=>{invalidateBilling()},5*60*1000).unref()
+ }
  if(!fixture&&process.platform==='win32'&&(process.argv.includes('--open')||process.argv.includes('--tray')||process.argv[1]?.endsWith('Office-Host.mjs'))&&!process.argv.includes('--no-tray'))desk.startTray()
  if(process.argv.includes('--open')){
   const bin=process.platform==='win32'?'explorer.exe':process.platform==='darwin'?'open':'xdg-open'

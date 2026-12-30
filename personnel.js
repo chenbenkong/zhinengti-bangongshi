@@ -30,8 +30,18 @@ export function personnel(board,scene){
   const providers=Object.entries(board.sources()).filter(([,enabled])=>enabled)
   fill(source,providers.map(([id])=>[id,id]))
   fill(project,board.projects().map(t=>[t.key,t.name]))
-  $('modelRow').hidden=source.value!=='Codex'
-  $('hireModel').disabled=$('modelRow').hidden
+  const custom=source.value==='Codex'||source.value==='WorkBuddy'
+  $('modelRow').hidden=!custom
+  $('hireModel').disabled=!custom
+  $('hireModel').placeholder=source.value==='WorkBuddy'?'留空用默认；输入或选择模型 ID':'留空使用本机默认模型'
+  if($('hirePermRow'))$('hirePermRow').hidden=source.value!=='WorkBuddy'
+  if(source.value==='WorkBuddy'&&!modelsLoaded){
+   modelsLoaded=true
+   if(typeof fetch==='function')fetch('/workbuddy/models').then(r=>r.json()).then(d=>{
+    const list=$('wbModelList');if(!list)return
+    list.replaceChildren(...(d.models||[]).map(m=>{const o=document.createElement('option');o.value=m.id;o.label=m.name;return o}))
+   }).catch(()=>{modelsLoaded=false})
+  }
   $('hirePath').textContent=board.projects().find(t=>t.key===project.value)?.cwd||''
   $('hireSend').disabled=sending||!source.value||!project.value||!board.connected()
   if(!providers.length)note('尚未检测到可用工具，请在接入诊断中检查本机配置。')
@@ -133,7 +143,7 @@ export function personnel(board,scene){
   if(sending||!$('hireTask').value.trim())return note('请先填写首份任务。')
   sending=true;recruit();note('正在创建会话…')
   try{
-   const id=await board.hire(project.value,source.value,$('hireName').value.trim(),source.value==='Codex'?$('hireModel').value.trim():'',$('hireTask').value.trim())
+   const id=await board.hire(project.value,source.value,$('hireName').value.trim(),(source.value==='Codex'||source.value==='WorkBuddy')?$('hireModel').value.trim():'',$('hireTask').value.trim(),source.value==='WorkBuddy'&&$('hirePerm')?$('hirePerm').value:'')
    $('hireTask').value=$('hireName').value=''
    if(dialog.open){dialog.close();scene.show(id)}
   }catch(e){note(e.message)}

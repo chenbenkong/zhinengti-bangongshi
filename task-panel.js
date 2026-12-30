@@ -45,7 +45,7 @@ function iconFor(node,provider){
  svg.append(use);node.replaceChildren(svg)
 }
 export function taskPanel(change,seatName){
- const picker=$('#deskAgent'),workspace=$('#workspace'),input=$('aside textarea'),rows=$('#taskRows')
+ const picker=$('#deskAgent'),workspace=$('#workspace'),input=$('aside textarea'),rows=$('#taskRows'),modelRow=$('#deskModelRow'),modelPicker=$('#deskModel'),permRow=$('#deskPermRow'),permPicker=$('#deskPerm')
  const owned=new Map(),external=new Map(),projects=new Map(),drafts=new Map(),pending=new Set()
  const past=new Map(),hidden=new Set(),observed=new Map(),jobs=new Map()
  function remember(job){
@@ -85,9 +85,28 @@ export function taskPanel(change,seatName){
   if(remove&&selected===id)select()
   sync()
  }
- async function hire(project,provider,name,model,task){
+ let modelsLoaded=false
+ async function loadModels(){
+  if(modelsLoaded||!modelPicker)return
+  modelsLoaded=true
+  try{
+   const res=await fetch('/workbuddy/models')
+   const data=await res.json()
+   const list=data.models||[]
+   const counts={}
+   for(const m of list)counts[m.name]=(counts[m.name]||0)+1
+   modelPicker.replaceChildren(new Option('自动（默认模型）',''),...list.map(m=>{
+    const tag=m.credits?String(m.credits).replace(/^x([\d.]+).*$/,(s,n)=>Number(n)===0?' · 免费':' · 倍率 '+n):''
+    const name=m.name+(counts[m.name]>1?'（'+m.id+'）':'')
+    const option=new Option(name+tag,m.id)
+    option.title=(m.description?m.description+' · ':'')+'模型 ID：'+m.id
+    return option
+   }))
+  }catch{modelsLoaded=false}
+ }
+ async function hire(project,provider,name,model,task,permission){
   if(!online||!projects.has(project)||!providers[provider])throw Error('请确认项目和本机 Agent 可用')
-  const r=await fetch('/hire/'+project+'/'+encodeURIComponent(provider),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name,model,task})})
+  const r=await fetch('/hire/'+project+'/'+encodeURIComponent(provider),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name,model,task,permission})})
   const id=await r.text()
   if(!r.ok)throw Error(id||'招聘失败')
   return id
@@ -231,6 +250,12 @@ export function taskPanel(change,seatName){
   const task=get(selected),newTask=!selected,readOnly=!newTask&&!task?.number&&!task?.control
   const working=task?.status==='工作中',busy=task&&active(task)
   const disabled=!online||pending.has(selected)
+  if(modelRow){
+   const show=newTask&&picker.value==='WorkBuddy'
+   modelRow.hidden=!show
+   if(permRow)permRow.hidden=!show
+   if(show)loadModels()
+  }
   const name=task?.provider||picker.value
   const available=providers[name]
   const queueOnly=task?.mode==='queue',background=task?.mode==='background'
@@ -302,7 +327,8 @@ export function taskPanel(change,seatName){
   else if(task?.tempJob)hint('临时团队执行中','本阶段完成后会自动释放会话。','查看团队',()=>showProjects({tab:2}),'done')
   $('.sendHint').hidden=input.hidden
   $('.sendHint').textContent=(/Mac/.test(navigator.platform)?'⌘':'Ctrl')+' ↵'
-  const path=task?[task.project.name,task.provider,task.model!==name?task.model:null,mode(task),task.ref].filter(Boolean).join('  /  '):newTask?project()?.cwd:''
+  const permLabels={acceptEdits:'自动改文件',bypassPermissions:'完全放行',default:'默认权限',plan:'仅规划',dontAsk:'免询问',auto:'自动模式'}
+  const path=task?[task.project.name,task.provider,task.model!==name?task.model:null,task.provider==='WorkBuddy'&&task.permission?permLabels[task.permission]||task.permission:null,mode(task),task.ref].filter(Boolean).join('  /  '):newTask?project()?.cwd:''
   $('#path').textContent=path||''
   $('#path').title=task?.project.cwd||path||''
   $('#composer').hidden=readOnly
@@ -323,6 +349,7 @@ export function taskPanel(change,seatName){
    !available?'未检测到 '+name+'，请检查本机 CLI 或 API 配置。':
    ({Codex:'可在执行中追加指令，中断后可继续。',Claude:'使用本机 Claude 会话，执行中追加的指令将排队。',Antigravity:'使用本机 agy，按会话 ID 继续。没有 ID 时使用近期记录。',DSH:'使用本机 DeepSeek Harness headless 模式，按会话 ID 继续；待人工审批的工具调用会被拒绝。',WorkBuddy:'使用本机 WorkBuddy CLI 的无界面模式，按会话继续；沿用本机 WorkBuddy 的登录与工具权限设置。',DeepSeek:'仅向 DeepSeek 发送此会话文字，按账户计费，无文件操作。'})[name]||'通过本机 ACP 会话执行。运行中追加会排队，授权请求请在「审批与异常」处理。'
   if(waiting||task?.tempJob)$('#agentInfo').textContent=''
+  else if(task?.usage?.credit!=null)$('#agentInfo').textContent+=' 本会话累计消耗 '+(Math.round(task.usage.credit*100)/100).toLocaleString('zh-CN')+' 积分。'
   transcript(task)
   const image=task?.image
   $('#output').hidden=!image
@@ -418,7 +445,10 @@ export function taskPanel(change,seatName){
     const current=get(id)
     if(current?.control&&current.turnKey===task.turnKey&&!active(current))path='/steer/'+id+'/'+current.version
    }
-   const r=await fetch(path,{method:'POST',headers:{'Content-Type':'text/plain'},body:text})
+   const headers={'Content-Type':'text/plain'}
+   if(create&&picker.value==='WorkBuddy'&&modelPicker&&modelPicker.value)headers['X-SYA-Model']=modelPicker.value
+   if(create&&picker.value==='WorkBuddy'&&permPicker)headers['X-SYA-Permission']=permPicker.value
+   const r=await fetch(path,{method:'POST',headers,body:text})
    const result=await r.text()
    if(!r.ok){
     if(task?.control&&r.status===409)await scan()
@@ -597,6 +627,7 @@ export function management(board,tools,scene){
  }
  const count=n=>n==null?'—':n.toLocaleString('zh-CN')
  const price=n=>n==null?'—':n===0?'$0':n<.0001?'<$0.0001':'$'+n.toFixed(4)
+ function creditText(n){return n==null?'—':(Math.round(n*100)/100).toLocaleString('zh-CN')}
  function time(t){
   const a=t.startedAt,b=active(t)?Date.now():t.endedAt
   const delta=a&&b&&b>=a?b-a:null
@@ -616,14 +647,14 @@ export function management(board,tools,scene){
    for(const value of values)tr.append(node(kind==='head'?'th':'td',value))
    return tr
   }
-  head.append(row(['项目 / 员工','输入','输出','Token 总计','运行时长','费用 USD'],'head'))
+  head.append(row(['项目 / 员工','输入','输出','Token 总计','积分','运行时长','费用 USD'],'head'))
   const groups=new Map()
   for(const t of tasks){
    if(!groups.has(t.project.key))groups.set(t.project.key,[])
    groups.get(t.project.key).push(t)
   }
-  const metrics=t=>[t.usage?.input,t.usage?.output,t.usage?.total,time(t),t.usage?.cost]
-  const format=[count,count,count,duration,price]
+  const metrics=t=>[t.usage?.input,t.usage?.output,t.usage?.total,t.usage?.credit,time(t),t.usage?.cost]
+  const format=[count,count,count,creditText,duration,price]
   function totals(set){
    return format.map((fmt,i)=>{
     const known=set.map(t=>metrics(t)[i]).filter(x=>x!=null)
@@ -644,7 +675,7 @@ export function management(board,tools,scene){
    const foot=node('tfoot')
    foot.append(row(['合计',...totals(tasks)],'subtotal'));table.append(foot)
   }
-  const hint=node('p','只统计当前接入会话。Token 为客户端报告的会话累计值。时长含等待审批的时间，并行任务分别累计。费用仅显示客户端上报的美元值。— 表示未提供，* 表示只汇总有数据的会话。')
+  const hint=node('p','只统计当前接入会话。Token 与积分为客户端报告的会话累计值（积分来自 WorkBuddy 会话记录）。时长含等待审批的时间，并行任务分别累计。费用仅显示客户端上报的美元值。— 表示未提供，* 表示只汇总有数据的会话。')
   detail.replaceChildren(table,hint)
  }
  function go(id){

@@ -36,7 +36,7 @@ export async function dispatch(provider,prompt,cwd,signal,append,options={}){
  return runDsh({prompt,cwd,signal,onText:append,onUsage:usage=>options.usage?.(usage),onChild:options.process,sessionId:options.conversation})
  }
  if(provider==='WorkBuddy'){
- return runWorkbuddy({prompt,cwd,signal,onText:append,onUsage:(usage,price)=>options.usage?.(usage,price),onChild:options.process,session:options.session,resume:options.resume})
+ return runWorkbuddy({prompt,cwd,signal,onText:append,onUsage:(usage,price)=>options.usage?.(usage,price),onChild:options.process,session:options.session,resume:options.resume,model:options.model,permission:options.permission})
  }
  if(provider==='DeepSeek'){
  const key=process.env.DEEPSEEK_API_KEY?.trim()

@@ -337,6 +337,13 @@ Claude 通过 `claude agents --json --all` 识别有唯一后台 ID 和会话 UU
 - 若授权窗口没有弹出，可点击卡片里的「打开授权页面」链接手动打开。取消登录会立即关闭授权窗口。
 - 登录与账号信息接口：`GET /workbuddy/account`、`POST /workbuddy/login`、`POST /workbuddy/login/cancel`，仅本机同源请求可用。
 
+**模型、权限与积分说明**
+
+- 模型下拉：读取客户端同步的国内站服务端模型配置（不含 GPT/Gemini 等国际版模型），也可以在「自动（默认模型）」里使用账号默认模型。
+- 权限下拉（WorkBuddy）：`acceptEdits` 自动创建/修改文件（默认）、`bypassPermissions` 完全放行、`default` 默认权限、`plan` 仅规划。非交互模式下 `default` 会拒绝需要审批的写文件/执行命令请求。
+- 积分：账号卡片显示剩余/总额/已用积分，服务端启动与每小时自动执行每日签到领取积分；每个会话任务显示累计消耗积分（来自客户端会话记录）。
+- 注意：WorkBuddy 官方风控可能对外部调用判定 `11140（账号存在异常行为，已被限制使用）` 并吊销会话。出现该限制时需在 WorkBuddy 客户端「提交反馈/申诉」或等待官方解除，解除前避免反复重试。
+
 如果 CLI 在第一次回复前被中断，可能没有可续接的原生会话。Antigravity 缺失会话 ID 或 Codex 进程断开时，使用当前会话的近期记录重新建立上下文。
 
 无需配置 Agent 也可在空办公室漫游和预览游戏。检测到 CLI 只代表可找到可执行文件，不验证账号、额度或工具写入权限。支持在 PATH 或 ~/.local/bin 中发现工具。可用 SYA_CODEX_BIN、SYA_CLAUDE_BIN、SYA_AGY_BIN、SYA_DSH_BIN、SYA_WORKBUDDY_BIN 指定原生可执行文件的绝对路径。DSH 会自动查找 PATH 中的 `dsh` 或 Windows 下安装的 DeepSeek Harness；WorkBuddy 会从自身环境与常见安装目录查找随附的 `codebuddy` CLI。Windows 使用 .exe，不执行 .cmd 和 PowerShell 包装脚本。调整后重启服务。

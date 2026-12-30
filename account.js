@@ -20,6 +20,11 @@ function fmtDate(ms) {
   const p = n => String(n).padStart(2, '0')
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
 }
+function num(v) {
+  const n = Number(v)
+  if (!Number.isFinite(n)) return '—'
+  return (Math.round(n * 100) / 100).toLocaleString('zh-CN')
+}
 function html() {
   if (error) {
     return '<div class="wbAccRow"><div class="wbAccMain"><strong>账号状态读取失败</strong><small>' + esc(error) + '</small></div><button data-wb-action="refresh">重试</button></div>'
@@ -32,17 +37,42 @@ function html() {
   }
   if (account.loggedIn) {
     const initial = [...String(account.nickname || 'W')][0] || 'W'
+    const expired = !!account.sessionExpired
+    const badge = expired ? '<span class="wbAccBadge wbAccBadgeErr">登录已失效</span>' : '<span class="wbAccBadge">已登录</span>'
     const lines = []
     if (account.uin) lines.push('账号：' + esc(account.uin))
     else if (account.uid) lines.push('账号 ID：' + esc(mask(account.uid)))
     if (account.email) lines.push('邮箱：' + esc(account.email))
     if (account.phone) lines.push('手机：' + esc(account.phone))
     lines.push('令牌有效期至：' + fmtDate(account.expiresAt))
+    const billing = data.billing || {}, checkin = data.checkin || {}
+    let creditLine = ''
+    if (billing.available) {
+      creditLine = '<small class="wbAccCredit">剩余积分：<b>' + num(billing.remaining) + '</b> / ' + num(billing.total) +
+        '（已用 ' + num(billing.used) + ' · ' + esc(billing.plan || '') + '）</small>'
+    } else if (billing.reason && billing.reason !== '尚未登录 WorkBuddy 账号') {
+      creditLine = '<small class="wbAccErr">积分：' + esc(billing.reason) + '</small>'
+    }
+    let checkLine = ''
+    if (checkin.status === 'claimed') {
+      checkLine = '今日自动签到成功' + (Number(checkin.credit) > 0 ? '，+' + num(checkin.credit) + ' 积分' : '') +
+        (Number(checkin.streak) > 0 ? '（连续 ' + checkin.streak + ' 天）' : '')
+    } else if (checkin.status === 'done') {
+      checkLine = '今日已签到' + (Number(checkin.credit) > 0 ? '，+' + num(checkin.credit) + ' 积分' : '')
+    } else if (checkin.status === 'inactive') {
+      checkLine = '当前账号未开放每日签到'
+    } else if (checkin.status === 'ineligible') {
+      checkLine = '暂不符合签到条件' + (checkin.message ? '：' + checkin.message : '')
+    } else if (checkin.status === 'error') {
+      checkLine = '自动签到未成功：' + (checkin.message || '稍后重试')
+    }
     return '<div class="wbAccRow"><span class="wbAccAvatar" aria-hidden="true">' + esc(initial) + '</span>' +
-      '<div class="wbAccMain"><strong>' + esc(account.nickname) + ' <span class="wbAccBadge">已登录</span></strong>' +
-      '<small>' + lines.join(' · ') + '</small>' +
+      '<div class="wbAccMain"><strong>' + esc(account.nickname) + ' ' + badge + '</strong>' +
+      (expired ? '<small class="wbAccErr">当前登录凭证已失效（该账号可能在其它设备或窗口登录后被顶下线），请点「重新登录」完成浏览器授权后再派单。</small>' : '') +
+      '<small>' + lines.join(' · ') + '</small>' + creditLine +
+      (checkLine ? '<small>每日签到：' + esc(checkLine) + '</small>' : '') +
       '<small>账号使用独立凭证，不会影响桌面端已登录的账号。</small></div>' +
-      '<div class="wbAccActions"><button data-wb-action="refresh">刷新</button><button data-wb-action="login">重新登录</button></div></div>'
+      '<div class="wbAccActions"><button data-wb-action="refresh">刷新</button><button data-wb-action="login"' + (expired ? ' class="ink"' : '') + '>重新登录</button></div></div>'
   }
   let err = ''
   if (login.state === 'error' && login.error) err = '<small class="wbAccErr">' + esc(login.error) + '</small>'

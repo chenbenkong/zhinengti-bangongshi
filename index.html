@@ -137,6 +137,8 @@
 <div id="dispatch">
 <label>工作目录<select id="workspace"></select></label>
 <label>本机 Agent<select id="deskAgent"><option value="Codex">Codex</option><option value="Claude">Claude</option><option value="Antigravity">Antigravity</option><option value="DeepSeek">DS · DeepSeek</option></select></label>
+<label id="deskModelRow" hidden>WorkBuddy 模型<select id="deskModel"></select></label>
+<label id="deskPermRow" hidden>WorkBuddy 权限<select id="deskPerm"><option value="acceptEdits">自动创建/修改文件</option><option value="bypassPermissions">完全放行（自动执行命令与文件操作）</option><option value="default">默认权限（需要审批的操作会拒绝）</option><option value="plan">仅规划（只读，不改文件）</option></select></label>
 </div>
 <div id="taskTabs"><button class="active" id="messages">会话</button><button id="watchDesk">实时屏幕 ↗</button><button id="log">运行日志</button><button id="diff">项目改动</button><button id="inspectAlex">项目成果</button></div>
 <pre aria-label="最近的会话内容"></pre>
@@ -167,7 +169,7 @@
 <form id="hireForm">
 <small>01　/　新员工</small><h2>安排第一份工作</h2>
 <div class="hrPair"><label>姓名（可选）<input id="hireName" maxlength="16" placeholder="自动分配"></label><label>项目<select id="hireProject"></select></label></div>
-<div class="hrPair"><label>本机 Agent<select id="hireAgent"></select></label><label id="modelRow">Codex 模型（可选）<input id="hireModel" maxlength="64" pattern="[a-zA-Z0-9_.\-]+" placeholder="使用本机默认模型"></label></div>
+<div class="hrPair"><label>本机 Agent<select id="hireAgent"></select></label><label id="modelRow">模型（可选）<input id="hireModel" maxlength="64" pattern="[a-zA-Z0-9_.\-]+" list="wbModelList" placeholder="留空使用默认模型"><datalist id="wbModelList"></datalist></label><label id="hirePermRow" hidden>WorkBuddy 权限<select id="hirePerm"><option value="acceptEdits">自动创建/修改文件</option><option value="bypassPermissions">完全放行（自动执行命令与文件操作）</option><option value="default">默认权限（需要审批的操作会拒绝）</option><option value="plan">仅规划（只读，不改文件）</option></select></label></div>
 <label>首份任务<textarea required id="hireTask" maxlength="12000" rows="5" placeholder="写明交付内容、范围和验收条件"></textarea></label>
 <small id="hirePath"></small>
 <p>入职后立即创建真实会话并发送首份任务，可能消耗额度或更改项目文件。检测到工具不代表已经登录。</p>
